@@ -1,0 +1,99 @@
+# Super Vision AI
+
+A **Bengali-first personal visual intelligence assistant**. The smartphone is only the
+camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server.
+
+> **Safety note:** This is an assistive information system, not a guaranteed autonomous
+> navigation or emergency safety system. It must never replace a white cane, guide dog,
+> or established mobility aid. The system must communicate uncertainty instead of
+> inventing information.
+
+## Current status
+
+- **Phase 0 — Environment audit:** complete (see `documentation/phase_0_environment_audit.md`)
+- **Phase 1 — Project foundation:** complete and verified
+  (see `documentation/phase_1_foundation.md`)
+- **Phase 2 — Dataset engineering:** complete for approved Tier 1 data — COCO val2017
+  (4,952 images), Open Images V7 val obstacle subset (278 images: Door/Stairs/Ladder/
+  Door handle), FLEURS Bengali test (920 utterances), BanglaWild (2,535 images, eval
+  only, CC-BY-NC), and synthetic Bengali printed OCR (252 images); all manifests audited
+  with 0 errors (see `documentation/phase_2_dataset_engineering.md`,
+  `configs/datasets.yaml`)
+- **Next:** Phase 3 — Computer Vision (pretrained detector evaluation and tracking)
+
+## Hardware constraints (verified)
+
+| Component | This machine | Consequence |
+|---|---|---|
+| OS | Ubuntu 26.04.1 LTS | — |
+| CPU | AMD Ryzen 5 3500X (6C/6T, AVX2) | good for quantized CPU inference |
+| RAM | 15 GiB usable + 4 GiB swap | model lazy-loading required |
+| GPU | NVIDIA GTX 1050 Ti, 4 GiB, **compute capability 6.1 (Pascal)** | must use **PyTorch 2.14.1+cu126**; CUDA 13 wheels do not support Pascal |
+| Driver | 580.196.07 | **do not upgrade past 580** (last branch supporting Pascal) |
+| System disk | 50 GiB free on `/` | code + venv only |
+| AI data disk | `/dev/nvme0n1p4` (111 GiB) mounted at `/mnt/supervision-ai` | models, datasets, storage, logs |
+
+## Project layout
+
+```
+SuperVisionAI/
+├── ai-research/        # notebooks, preprocessing, training, evaluation, experiments
+│   └── datasets -> /mnt/supervision-ai/datasets
+├── backend/            # FastAPI server, services, decision engine, visual memory
+├── models -> /mnt/supervision-ai/models
+├── storage -> /mnt/supervision-ai/storage
+├── logs -> /mnt/supervision-ai/logs
+├── android-app/        # Kotlin / Jetpack Compose client (Phase 11)
+├── tests/              # unit, integration, performance, security
+├── scripts/            # health check, startup helpers
+├── documentation/      # phase reports, architecture, guides
+├── configs/            # future model/experiment configs
+├── .env.example
+├── .gitignore
+├── pyproject.toml      # dependencies (uv-managed)
+├── CLAUDE.md
+└── README.md
+```
+
+## Setup (already performed for this machine)
+
+```bash
+cd /home/noxious/Documents/SuperVisionAI
+uv sync                 # creates .venv with Python 3.12 and installs pinned deps
+cp .env.example .env    # then edit as needed
+```
+
+**Why the PyTorch pin matters:** the GTX 1050 Ti is `sm_61`; CUDA 13 builds from PyTorch
+2.15+ no longer include Pascal kernels. `pyproject.toml` pins
+`torch==2.14.1+cu126` from the `pytorch-cu126` index. Do not replace it with a plain
+`pip install torch`.
+
+## Run
+
+```bash
+# 1. Health check (Python, config, storage, CUDA tensor test)
+uv run python scripts/health_check.py
+
+# 2. Unit tests
+uv run pytest
+
+# 3. Start the local server (localhost only by default)
+./scripts/run_server.sh
+# or: uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+# 4. Check
+curl http://127.0.0.1:8000/health
+```
+
+## Storage
+
+The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
+`0d796281-d42b-44db-aea4-65fd98e7e73b`) and mounted at `/mnt/supervision-ai` with an
+`/etc/fstab` entry (`defaults,nofail,noatime`). Directories in the project (`models`,
+`storage`, `logs`, `ai-research/datasets`) are symlinks into that partition.
+
+## Documentation
+
+- `documentation/phase_0_environment_audit.md` — audit report and constraints
+- `documentation/phase_1_foundation.md` — foundation setup and verification results
+- `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

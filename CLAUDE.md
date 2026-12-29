@@ -1,0 +1,99 @@
+# Super Vision AI — Agent / Contributor Guide
+
+## Project
+
+**Super Vision AI — A Bengali-First Personal Visual Intelligence Assistant**
+
+The Ubuntu PC is the AI server (training, inference, backend, database, storage).
+The Android phone (Samsung Galaxy S21+) is only a client: camera, microphone, speaker, UI.
+Communication is over the local Wi-Fi LAN: REST for requests, WebSocket for realtime,
+authenticated, with connection monitoring/reconnection.
+
+## Non-negotiable constraints on this machine
+
+- **GPU:** GTX 1050 Ti, 4 GiB VRAM, Pascal compute capability 6.1.
+  - **PyTorch must stay pinned to `2.14.1+cu126`** from `https://download.pytorch.org/whl/cu126`.
+  - Do **not** upgrade torch to 2.15+ / CUDA 13 wheels: they have no Pascal kernels.
+  - Do **not** upgrade the NVIDIA driver past branch 580.
+  - No Tensor Cores, no BF16, weak FP16. Prefer FP32 for GPU CV models and quantized
+    INT8/GGUF/ONNX on CPU for ASR/LLM/TTS.
+  - Only ~3.4 GiB VRAM is free with the desktop running. Load models lazily and unload
+    when idle; never assume detector + VLM + ASR fit in VRAM together.
+- **RAM:** 15 GiB usable, 4 GiB swap. Avoid running heavy models concurrently.
+- **Storage:**
+  - Code and `.venv` live in `/home/noxious/Documents/SuperVisionAI`.
+  - Models, datasets, storage, logs live on `/mnt/supervision-ai`
+    (`/dev/nvme0n1p4`, ext4 label `SuperVisionAI`, 111 GiB) and are symlinked into the project.
+  - Never commit weights, datasets, `.env`, secrets, or private observations.
+- **Python:** 3.12 via `uv` (`.venv`). System Python is 3.14 and has no pip.
+- **Privacy:** local-only by default. Never send user images/audio/documents to cloud
+  services without explicit permission. Ollama's `deepseek-v4.1-flash:cloud` is a cloud
+  model and must not be used for private data.
+- **No fake results:** never claim a model/test/benchmark works unless it was executed
+  and measured. Report failures honestly. Ask before large downloads, paid APIs,
+  cloud resources, or destructive operations.
+
+## Architecture principles
+
+- Phone sends selected frames/audio; PC does all AI processing.
+- Routine detection/alerts use efficient CV models + deterministic logic; do **not**
+  call an LLM for every camera frame.
+- LLM is for contextual reasoning, user questions, and structured tool coordination.
+  It must not invent visual information not supplied by a model or verified observation.
+- Visual memory is user-controlled, saves selected observations only, never records
+  every frame, and always returns timestamps + confidence while stating uncertainty.
+- Decision engine / tool router use structured, whitelisted tools only. No unrestricted
+  shell commands or private file access from model output.
+- Keep inference isolated from API request handling; use queues/concurrency limits.
+
+## Current phase status
+
+- Phase 0 — Environment audit: **done** (`documentation/phase_0_environment_audit.md`)
+- Phase 1 — Project foundation: **done** (`documentation/phase_1_foundation.md`)
+- Phase 2 — Dataset engineering: **done for approved Tier 1 data** (COCO val2017,
+  Open Images V7 val obstacle subset, FLEURS bn test, BanglaWild eval, synthetic Bengali
+  OCR; manifests audited) (`documentation/phase_2_dataset_engineering.md`,
+  `configs/datasets.yaml`)
+- Next: Phase 3 — Computer Vision (pretrained detector evaluation + tracking)
+
+## Development workflow
+
+- Work phase by phase; inspect existing files before modifying; never overwrite work.
+- Explain installs before doing them. Use `uv add`/`uv sync` for Python deps and keep
+  torch on the cu126 index (see `[tool.uv.sources]` in `pyproject.toml`).
+- After each phase report: what was done, files created/modified, dependencies installed,
+  commands executed, tests performed, actual results, known issues, hardware limitations,
+  next recommended phase.
+- Run `uv run pytest` and `uv run python scripts/health_check.py` after changes.
+- Do not push to GitHub or upload data without permission.
+
+## Useful commands
+
+```bash
+cd /home/noxious/Documents/SuperVisionAI
+uv sync
+uv run python scripts/health_check.py
+uv run pytest
+./scripts/run_server.sh
+curl http://127.0.0.1:8000/health
+```
+
+## Planned phases
+
+0. Environment audit — done
+1. Project foundation — done
+2. Dataset engineering (objects, obstacles, Bengali/English OCR, speech, scenes)
+3. Computer vision: detection + tracking, fine-tune, evaluate
+4. OCR: Bengali + English comparison and evaluation
+5. Speech recognition: Bengali/English/mixed, WER, latency
+6. Text-to-speech: Bengali/English, clarity, latency, interruption
+7. Visual memory: save/search/delete observations, embeddings
+8. Personal AI brain: LLM, context manager, decision engine, tool router
+9. Backend server: REST + WebSocket, auth, queues, monitoring
+10. Database and storage: schema, migrations, backup, retention
+11. Android client: Kotlin, Compose, CameraX, audio
+12. System integration
+13. Real-time performance optimization (measured)
+14. Privacy and security
+15. Testing and validation
+16. Final documentation and deployment

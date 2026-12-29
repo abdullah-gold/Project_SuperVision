@@ -1,0 +1,48 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Large data (stored on the SuperVisionAI NVMe partition, symlinked into the project).
+# Root-anchored so `backend/models/` (Python package) is still tracked.
+/models
+/datasets
+/storage
+/logs
+/backups
+/ai-research/datasets
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.gguf
+*.bin
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs
+*.log
+
+# Android
+android-app/.gradle/
+android-app/.idea/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+*.apk
+*.aab
+
+# OS / editors
+.DS_Store
+Thumbs.db

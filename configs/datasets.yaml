@@ -1,0 +1,284 @@
+# Super Vision AI — Dataset Registry (Phase 2)
+# Status reflects 2026-12-29 research. NOTHING has been downloaded yet.
+# Licenses were taken from public dataset pages/papers and MUST be re-verified
+# against the original source before downloading or redistributing.
+# approval_required: true means ask the user before downloading the full dataset.
+
+version: 1
+updated: "2026-12-29"
+data_root: /mnt/supervision-ai/datasets
+
+datasets:
+  # ---------------- Object detection / obstacles ----------------
+  - name: open_images_v7
+    category: objects
+    tasks: [detection, scene]
+    url: https://storage.googleapis.com/openimages/web/index.html
+    license: CC-BY-4.0 (annotations; per-image licenses vary)
+    scale: ~9M images, 600 boxable classes (use a class-filtered subset)
+    priority: high
+    status: downloaded_val_subset
+    approval_required: false
+    notes: >
+      Has Door, Stairs, Ladder, Door handle classes (verified in v7 boxable class list);
+      does NOT have a Key/keys class. Downloaded validation subset for Door/Stairs/Ladder/
+      Door handle via HF mirror vikhyatk/openimages-bbox (official Flickr URLs returned
+      HTTP 403/429). Evaluation only. See manifests/ATTRIBUTION.md.
+
+  - name: coco_2017
+    category: objects
+    tasks: [detection, scene]
+    url: https://cocodataset.org/
+    license: CC-BY-4.0 (annotations; per-image Flickr licenses vary)
+    scale: ~123k train / 5k val images, 80 classes
+    priority: high
+    status: downloaded_val_only
+    approval_required: false
+    notes: >
+      General objects (person, furniture, vehicles, animals). No door/stairs/key classes.
+      val2017 downloaded via HF mirrors (detection-datasets/coco images + merve/coco
+      annotations) because the official server was too slow. 4,952 annotated images,
+      36,335 non-crowd annotations; evaluation only. Train split not downloaded.
+
+  - name: roboflow_key_datasets
+    category: objects
+    tasks: [detection]
+    url: https://universe.roboflow.com/
+    license: varies per dataset (inspect individually)
+    scale: small key-specific datasets; varies
+    priority: high
+    status: not_downloaded
+    approval_required: true
+    notes: Candidate source for keys (absent from COCO/Open Images). Verify license and annotation quality for every chosen dataset.
+
+  - name: custom_capture_objects
+    category: objects
+    tasks: [detection]
+    url: local (consent-based phone/PC capture)
+    license: project-internal (user-owned)
+    scale: target >= 300-500 images per critical class (keys, stairs, doors) initially
+    priority: high
+    status: not_started
+    approval_required: false
+    notes: Needed for keys, stairs, doors in real local lighting/angles. Follow annotation guide in Phase 2 doc.
+
+  # ---------------- OCR ----------------
+  - name: banglawild
+    category: bengali_ocr
+    tasks: [ocr]
+    url: https://www.kaggle.com/datasets/sadabshiper/banglawild-in-the-wild-bengali-scene-text-dataset
+    license: CC-BY-NC-4.0 (per paper; verify repository)
+    scale: 2,535 in-the-wild Bengali scene-text images with gold transcription
+    priority: high
+    status: downloaded_eval
+    approval_required: false
+    notes: >
+      Evaluation benchmark only (non-commercial license, CC-BY-NC-4.0). Downloaded from
+      Kaggle (GitHub repo is docs-only). 175 CSV rows say .jpg for files released as .png;
+      Serial column resets/empty -> IDs use file stems. All records split=test.
+
+  - name: synthetic_bangla_printed
+    category: bengali_ocr
+    tasks: [ocr]
+    url: local generation from OFL/Apache-licensed Bengali fonts
+    license: font licenses (e.g. Noto Sans Bengali OFL-1.1)
+    scale: configurable (e.g. thousands of rendered lines/words)
+    priority: high
+    status: generated
+    approval_required: false
+    notes: >
+      Generated 252 images (63 seed phrases x 4 variants, seed 42) with Pillow Raqm and
+      Noto Sans/Serif Bengali (OFL-1.1). Grouped 80/10/10 split: 200 train / 32 val /
+      20 test. Synthetic starter data only, not real-world validation.
+
+  - name: bangla_ocr_validation_printed
+    category: bengali_ocr
+    tasks: [ocr]
+    url: https://huggingface.co/datasets/arobin79/bangla-ocr-validation_data_printed
+    license: verify on dataset page before use
+    scale: small validation set of printed/scanned Bangla documents
+    priority: medium
+    status: not_downloaded
+    approval_required: true
+    notes: Candidate real printed-document evaluation set; confirm license/quality.
+
+  - name: bn_htrd
+    category: bengali_ocr
+    tasks: [ocr]
+    url: https://data.mendeley.com/datasets/743k6dm543
+    license: CC-BY-4.0 per Hugging Face mirror; verify original Mendeley terms
+    scale: document-level handwritten Bangla (words/lines/pages)
+    priority: medium
+    status: not_downloaded
+    approval_required: true
+    notes: Handwriting is a stretch goal; optional after printed OCR works.
+
+  - name: textocr
+    category: english_ocr
+    tasks: [ocr]
+    url: https://textvqa.org/textocr/
+    license: CC-BY-4.0
+    scale: ~1M word annotations on Open Images scene text
+    priority: medium
+    status: not_downloaded
+    approval_required: true
+    notes: English scene-text training/evaluation; use a subset.
+
+  - name: doclaynet
+    category: english_ocr
+    tasks: [ocr, scene]
+    url: https://github.com/DS4SD/DocLayNet
+    license: CDLA-Permissive-1.0
+    scale: ~80k annotated document pages
+    priority: medium
+    status: not_downloaded
+    approval_required: true
+    notes: Document layout; download a small subset if needed for document reading evaluation.
+
+  - name: hiertext
+    category: english_ocr
+    tasks: [ocr]
+    url: https://github.com/google-research-datasets/hiertext
+    license: CC-BY-SA-4.0
+    scale: 11,639 images with hierarchical word/line/paragraph annotations
+    priority: low
+    status: not_downloaded
+    approval_required: true
+    notes: Mixed scene/document text; share-alike license.
+
+  # ---------------- Speech recognition / TTS data ----------------
+  - name: fleurs_bn
+    category: speech
+    tasks: [asr]
+    url: https://huggingface.co/datasets/google/fleurs
+    license: CC-BY-4.0
+    scale: bn_in test split 920 utterances, 3.43 hours, 16 kHz mono WAV (float)
+    priority: high
+    status: downloaded_test
+    approval_required: false
+    notes: >
+      Evaluation only (split=test). Standardised transcription NFC-normalised. The
+      bn_in TSV gender column is MALE for all 920 rows (dataset metadata quirk); no
+      speaker ID is provided. Raw tar kept and extracted under raw/test/.
+
+  - name: common_voice_bn
+    category: speech
+    tasks: [asr]
+    url: https://commonvoice.mozilla.org/datasets
+    license: CC0-1.0
+    scale: large crowd-sourced Bengali corpus; use a subset
+    priority: high
+    status: not_downloaded
+    approval_required: true
+    notes: Diverse speakers/noise; speaker-disjoint split required.
+
+  - name: openslr_37_bengali
+    category: speech
+    tasks: [asr, tts]
+    url: https://openslr.org/37/
+    license: CC-BY-SA-4.0
+    scale: multi-speaker Bengali TTS/ASR data (bn-BD and bn-IN)
+    priority: medium
+    status: not_downloaded
+    approval_required: true
+    notes: Share-alike; useful for clean speech evaluation and TTS reference.
+
+  - name: openslr_53_bengali
+    category: speech
+    tasks: [asr]
+    url: https://openslr.org/53/
+    license: CC-BY-SA-4.0
+    scale: ~196K utterances, large Bengali ASR set
+    priority: medium
+    status: not_downloaded
+    approval_required: true
+    notes: Large; only download a speaker-disjoint subset if needed.
+
+  - name: shrutilipi
+    category: speech
+    tasks: [asr]
+    url: https://huggingface.co/datasets/ai4bharat/shrutilipi
+    license: CC-BY-4.0 (verify access/terms)
+    scale: large multi-domain Bengali corpus
+    priority: low
+    status: not_downloaded
+    approval_required: true
+    notes: Too large for initial phase; candidate for later fine-tuning only.
+
+  - name: subak_ko
+    category: speech
+    tasks: [asr]
+    url: https://huggingface.co/datasets/SUST-CSE-Speech/SUBAK.KO
+    license: CC-BY-4.0
+    scale: 241 hours (229 read + 12 broadcast)
+    priority: medium
+    status: not_downloaded
+    approval_required: true
+    notes: Large; use test subset for evaluation unless fine-tuning is planned.
+
+  - name: ben10
+    category: speech
+    tasks: [asr]
+    url: https://huggingface.co/datasets/bengaliAI/Ben-10
+    license: CC0-1.0 (verify)
+    scale: regional Bangladeshi dialect speech
+    priority: low
+    status: not_downloaded
+    approval_required: true
+    notes: Hard dialect set; evaluation only.
+
+  - name: indicvoices
+    category: speech
+    tasks: [asr]
+    url: https://huggingface.co/datasets/ai4bharat/IndicVoices
+    license: CC-BY-4.0
+    scale: "11k+ hours transcribed across Indic languages (gated)"
+    priority: low
+    status: not_downloaded
+    approval_required: true
+    notes: Gated/large; not needed for MVP.
+
+  - name: librispeech
+    category: speech
+    tasks: [asr]
+    url: https://www.openslr.org/12
+    license: CC-BY-4.0
+    scale: English read speech; dev-clean ~337 MB subset
+    priority: medium
+    status: not_downloaded
+    approval_required: true
+    notes: English evaluation subset; not required for Bengali-first MVP.
+
+  - name: custom_banglish_voice
+    category: speech
+    tasks: [asr, tts]
+    url: local (consent-based scripted recordings)
+    license: project-internal (user-owned)
+    scale: start with ~100-300 command utterances (Bengali, English, Banglish)
+    priority: high
+    status: not_started
+    approval_required: false
+    notes: Needed for mixed-language commands and realistic phone-mic noise. Obtain speaker consent.
+
+  # ---------------- Scene understanding ----------------
+  - name: coco_stuff
+    category: scene_understanding
+    tasks: [scene]
+    url: https://github.com/nightrome/cocostuff
+    license: annotations CC-BY-4.0; images follow COCO/Flickr licenses (verify)
+    scale: 164K images with stuff annotations
+    priority: low
+    status: not_downloaded
+    approval_required: true
+    notes: Optional; use only if VLM/detector scene understanding needs training/eval data.
+
+  - name: ade20k
+    category: scene_understanding
+    tasks: [scene]
+    url: https://ade20k.csail.mit.edu/
+    license: research/non-commercial terms; verify before use
+    scale: ~25K images with scene parsing annotations
+    priority: low
+    status: not_downloaded
+    approval_required: true
+    notes: Verify license terms; not needed for initial MVP.

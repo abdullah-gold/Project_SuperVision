@@ -1,0 +1,67 @@
+"""Application configuration loaded from environment variables and `.env`."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    """Runtime settings. All fields can be overridden via SUPERVISION_* env vars."""
+
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env",
+        env_file_encoding="utf-8",
+        env_prefix="SUPERVISION_",
+        extra="ignore",
+    )
+
+    app_name: str = "Super Vision AI"
+    app_version: str = "0.1.0"
+    environment: str = "development"
+    log_level: str = "INFO"
+
+    host: str = "127.0.0.1"
+    port: int = 8000
+
+    # Long random string, required before exposing the server on the LAN.
+    api_token: str = ""
+
+    # Dedicated NVMe partition mounted at /mnt/supervision-ai.
+    data_dir: Path = Field(default=Path("/mnt/supervision-ai"))
+
+    max_upload_mb: int = 20
+
+    @property
+    def models_dir(self) -> Path:
+        return self.data_dir / "models"
+
+    @property
+    def datasets_dir(self) -> Path:
+        return self.data_dir / "datasets"
+
+    @property
+    def storage_dir(self) -> Path:
+        return self.data_dir / "storage"
+
+    @property
+    def logs_dir(self) -> Path:
+        return self.data_dir / "logs"
+
+    @property
+    def database_path(self) -> Path:
+        return self.storage_dir / "database" / "supervision.db"
+
+    @property
+    def database_url(self) -> str:
+        return f"sqlite:///{self.database_path}"
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()

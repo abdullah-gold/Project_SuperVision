@@ -1,0 +1,57 @@
+[project]
+name = "super-vision-ai"
+version = "0.1.0"
+description = "Super Vision AI — a Bengali-first personal visual intelligence assistant (local PC AI server + Android client)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # IMPORTANT: GTX 1050 Ti is Pascal (sm_61). CUDA 13 wheels dropped Pascal support,
+    # so torch must stay on the legacy CUDA 12.6 wheel line (last prebuilt: 2.14.1+cu126).
+    "torch==2.14.1+cu126",
+    "torchvision",
+    "torchaudio",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "sqlalchemy>=2.0",
+    "numpy>=1.26",
+    "pillow>=10.0",
+    "opencv-python-headless>=4.10",
+    "psutil>=5.9",
+    "python-multipart>=0.0.9",
+    "httpx>=0.27",
+    "requests>=2.31",
+    "PyYAML>=6.0",
+    "soundfile>=0.14.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.6",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }
+torchaudio = { index = "pytorch-cu126" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "ai-research"]
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated:DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["ai-research", "android-app", "models", "storage", "datasets"]
