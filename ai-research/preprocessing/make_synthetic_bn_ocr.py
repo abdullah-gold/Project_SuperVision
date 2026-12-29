@@ -37,7 +37,7 @@ except ImportError:  # running from inside ai-research/preprocessing
 
 DATASET_NAME = "synthetic_bangla_printed"
 DEFAULT_DATA_ROOT = Path("/mnt/supervision-ai/datasets")
-DEFAULT_PHRASES = Path(__file__).resolve().parent / "bn_seed_phrases.txt"
+DEFAULT_PHRASES = Path(__file__).resolve().parent / "data" / "bn_seed_phrases.txt"
 FONT_CANDIDATES = [
     "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",
     "/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf",

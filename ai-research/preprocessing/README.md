@@ -1,0 +1,49 @@
+# preprocessing
+
+Dataset manifest, duplication/leakage checks, and reproducible builders for Super
+Vision AI. All data outputs go to `/mnt/supervision-ai/datasets/<category>/<dataset>/`
+(`raw/`, `interim/`, `processed/`, `manifests/`); nothing is edited inside `raw/`.
+
+## Core library
+
+| File | Purpose |
+|---|---|
+| `manifest.py` | Manifest schema constants, JSONL read/write, validation, grouped hash splits |
+| `hashing.py` | SHA-256 file hash, 64-bit dHash, Hamming distance |
+| `dataset_audit.py` | CLI audit: schema, missing files, bbox bounds, OCR/ASR fields, duplicates, leakage, class balance |
+
+Run an audit:
+
+```bash
+uv run python ai-research/preprocessing/dataset_audit.py \
+  --manifest /mnt/supervision-ai/datasets/objects/coco_2017/manifests/manifest.jsonl \
+  --data-root /mnt/supervision-ai/datasets --hash-files \
+  --report /mnt/supervision-ai/datasets/objects/coco_2017/manifests/audit_report.json
+```
+
+## Dataset builders / fetchers
+
+| File | Dataset | Output manifest |
+|---|---|---|
+| `build_coco_manifest.py` | COCO 2017 val (uses JSON; skips crowd boxes) | `objects/coco_2017` |
+| `extract_coco_from_parquet.py` | Extracts val2017 JPEGs from HF parquet mirror (`uv run --with pyarrow`) | `objects/coco_2017/raw/val2017` |
+| `build_fleurs_manifest.py` | FLEURS Bengali test (uses `soundfile` for FLOAT WAVs) | `speech/fleurs_bn` |
+| `build_banglawild_manifest.py` | BanglaWild CSV + images (PNG fallback, NFC text, stem IDs) | `bengali_ocr/banglawild` |
+| `make_synthetic_bn_ocr.py` | Synthetic printed Bengali OCR (deterministic, grouped splits) | `bengali_ocr/synthetic_bangla_printed` |
+| `fetch_open_images_subset.py` | Streams HF Open Images val shards, keeps Door/Stairs/Ladder/Door handle rows (`uv run --with pyarrow`; needs scratch space on NVMe) | `obstacles/open_images_v7/raw` |
+| `build_open_images_manifest.py` | Matched rows + per-image license metadata → manifest | `obstacles/open_images_v7` |
+
+## Data files
+
+- `data/bn_seed_phrases.txt` — 63 hand-written Bengali phrases used by
+  `make_synthetic_bn_ocr.py` (same phrase never crosses train/val/test).
+
+## Typical order per dataset
+
+1. Fetch/extract raw files into `raw/` (keep untouched).
+2. Run the builder → `manifests/manifest.jsonl`, `manifests/build_stats.json`.
+3. Run `dataset_audit.py --hash-files` → `manifests/audit_report.json`.
+4. Write `manifests/ATTRIBUTION.md` (source, license, quirks, limitations).
+5. Update `configs/datasets.yaml` and the phase documentation.
+
+Unit tests: `tests/unit/test_preprocessing.py` (temp-dir fixtures only; no network).

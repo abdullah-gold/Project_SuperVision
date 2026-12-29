@@ -37,21 +37,26 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
 
 ```
 SuperVisionAI/
-├── ai-research/        # notebooks, preprocessing, training, evaluation, experiments
+├── ai-research/        # research code (see ai-research/README.md)
+│   ├── preprocessing/  # manifests, audits, builders; data/bn_seed_phrases.txt
+│   ├── training/       # fine-tuning scripts (Phase 3+)
+│   ├── evaluation/     # benchmarks + metrics (Phase 3+)
+│   ├── experiments/    # run logs/notes
+│   ├── notebooks/      # exploratory only
 │   └── datasets -> /mnt/supervision-ai/datasets
-├── backend/            # FastAPI server, services, decision engine, visual memory
+├── backend/            # FastAPI server; package map in backend/README.md
 ├── models -> /mnt/supervision-ai/models
 ├── storage -> /mnt/supervision-ai/storage
 ├── logs -> /mnt/supervision-ai/logs
 ├── android-app/        # Kotlin / Jetpack Compose client (Phase 11)
-├── tests/              # unit, integration, performance, security
-├── scripts/            # health check, startup helpers
-├── documentation/      # phase reports, architecture, guides
-├── configs/            # future model/experiment configs
+├── tests/              # unit/ (current), integration/, performance/, security/
+├── scripts/            # health_check.py, run_server.sh (see scripts/README.md)
+├── documentation/      # phase reports; index in documentation/README.md
+├── configs/            # datasets.yaml registry + config notes
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml      # dependencies (uv-managed)
-├── CLAUDE.md
+├── CLAUDE.md           # contributor/agent rules (AGENTS.md symlink)
 └── README.md
 ```
 
@@ -94,6 +99,8 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 
 ## Documentation
 
+- `documentation/README.md` — index of all phase reports and related docs
 - `documentation/phase_0_environment_audit.md` — audit report and constraints
 - `documentation/phase_1_foundation.md` — foundation setup and verification results
+- `documentation/phase_2_dataset_engineering.md` — datasets, manifests, audits, limits
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

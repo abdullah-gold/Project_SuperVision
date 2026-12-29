@@ -128,7 +128,7 @@ dataset has `manifests/manifest.jsonl`, `manifests/audit_report.json`, and
 
 ### 3.5 Synthetic Bengali printed OCR
 - Generated locally by `ai-research/preprocessing/make_synthetic_bn_ocr.py`:
-  63 hand-written Bengali seed phrases (`bn_seed_phrases.txt`) × 4 variants = **252
+  63 hand-written Bengali seed phrases (`data/bn_seed_phrases.txt`) × 4 variants = **252
   images** (2.8 MB), seed 42, deterministic.
 - Fonts: system Noto Sans Bengali / Noto Serif Bengali (regular + bold, OFL-1.1);
   Pillow built with Raqm/HarfBuzz (verified `raqm: True`, `harfbuzz: True`) so conjuncts
@@ -238,13 +238,16 @@ One JSON object per line (`manifest.jsonl`), UTF-8, described in
   (uses `soundfile` for FLOAT WAVs).
 - `ai-research/preprocessing/build_banglawild_manifest.py` — BanglaWild CSV + images →
   OCR manifest with PNG fallback, stable stem IDs, NFC text.
-- `ai-research/preprocessing/make_synthetic_bn_ocr.py` + `bn_seed_phrases.txt` —
+- `ai-research/preprocessing/make_synthetic_bn_ocr.py` + `data/bn_seed_phrases.txt` —
   deterministic synthetic Bengali OCR generation.
 - `ai-research/preprocessing/fetch_open_images_subset.py` — streams HF Open Images
   validation shards, saves rows containing target classes (needs pyarrow, one-off;
   scratch dir must be on NVMe, not the 7.6 GB `/tmp` tmpfs).
 - `ai-research/preprocessing/build_open_images_manifest.py` — matched rows + per-image
   license metadata → manifest.
+- `ai-research/preprocessing/data/bn_seed_phrases.txt` — Bengali seed phrase corpus.
+- Folder index READMEs: `ai-research/README.md`, `ai-research/preprocessing/README.md`,
+  `backend/README.md`, `documentation/README.md`, `scripts/README.md`, `tests/README.md`.
 - `tests/unit/test_preprocessing.py` — 12 preprocessing tests (synthetic temp fixtures
   only; include group split, audit errors/warnings, hashing, coco bbox edge clamp,
   fleurs parse, banglawild fallback/NFC, open-images bbox conversion).
