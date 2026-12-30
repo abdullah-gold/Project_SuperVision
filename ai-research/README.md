@@ -8,10 +8,10 @@ lives here in git; large data and weights stay on the NVMe disk under
 |---|---|
 | `preprocessing/` | Manifest schema, hashing, audits, dataset builders/fetchers (see its README) |
 | `training/` | Fine-tuning scripts and training configs (Phase 3+: `finetune_yolo_coco128.py`) |
-| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4); `run_asr_eval.py` + `analyze_phase5_results.py` (Phase 5); `run_tts_eval.py` + `run_tts_roundtrip.py` + `analyze_phase6_results.py` (Phase 6); `run_visual_memory_eval.py` + `analyze_phase7_results.py` (Phase 7) |
+| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4); `run_asr_eval.py` + `analyze_phase5_results.py` (Phase 5); `run_tts_eval.py` + `run_tts_roundtrip.py` + `analyze_phase6_results.py` (Phase 6); `run_visual_memory_eval.py` + `analyze_phase7_results.py` (Phase 7); `run_brain_eval.py` + `analyze_phase8_results.py` (Phase 8) |
 | `tracking/` | ByteTrack wrapper, IoU/centroid baselines, CLEAR-MOT metrics, `AlertGate` (Phase 3) |
 | `experiments/` | Run logs and notes for individual experiments (not bulk checkpoints) |
-| `notebooks/` | Exploratory notebooks only; reproducible code moves into scripts (`phase3_computer_vision_eval.ipynb`, `phase4_ocr_eval.ipynb`, `phase5_asr_eval.ipynb`, `phase6_tts_eval.ipynb`, `phase7_visual_memory_eval.ipynb`) |
+| `notebooks/` | Exploratory notebooks only; reproducible code moves into scripts (`phase3_computer_vision_eval.ipynb`, `phase4_ocr_eval.ipynb`, `phase5_asr_eval.ipynb`, `phase6_tts_eval.ipynb`, `phase7_visual_memory_eval.ipynb`, `phase8_brain_eval.ipynb`) |
 | `datasets/` | Symlink to `/mnt/supervision-ai/datasets` (git-ignored) |
 
 Rules:
@@ -29,4 +29,10 @@ Rules:
   visual-memory evaluation reuses existing COCO val2017 images (no download) in an
   evaluation-only store under `/mnt/supervision-ai/experiments/phase7/` (never the real
   user store); relevance is a COCO class-membership/overlap proxy, and CLIP ViT-B/32
-  Bengali text search is measured as unsupported (English-only text encoder).
+  Bengali text search is measured as unsupported (English-only text encoder). Phase 8
+  brain evaluation uses local Ollama `qwen3.5:0.8b` (loopback only, no cloud calls) on a
+  56-image existing-COCO evaluation store under
+  `/mnt/supervision-ai/experiments/phase8/` (real user store untouched); it reports
+  measured model limits (flaky English tool calls, poor out-of-lexicon Bengali
+  translation, weak Bengali chat/multi-turn recall, weak OOD flag at threshold 0.20).
+  No datasets were downloaded in Phase 8.

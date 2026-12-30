@@ -76,8 +76,22 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   out-of-scope probes (0.25 flags 3/5). Delete/file removal/persistence verified. No
   REST/WebSocket endpoint or phone integration yet (see
   `documentation/phase_7_visual_memory.md`)
-- **Next:** Phase 8 — Personal AI brain (local LLM, context manager, decision engine,
-  tool router)
+- **Phase 8 — Personal AI brain:** local Python library (`backend/brain/`,
+  `backend/llm/`, `backend/context_manager/`, `backend/decision_engine/`,
+  `backend/tool_router/`) wired to a loopback-only Ollama server with local
+  `qwen3.5:0.8b` (Q8_0 GGUF, 1.3 GB) and a 56-image evaluation-only CLIP store.
+  Deterministic pre-router: 30/30 routing/tool/language probes, 26/26 no-LLM
+  isolation, 17/17 unsafe/mutation refusals with no LLM/tools/audit/store change;
+  visual-context honesty 8/8 (no LLM; no/stale context never answered as if seen).
+  English memory search 14/14 grounded (native LLM tool call 10/14 + deterministic
+  fallback 4/14; top-1 proxy 78.6%, top-3 92.9%; mean 832 ms); Bengali lexicon-covered
+  search 9/9 accepted with no LLM (~38 ms) while out-of-lexicon LLM translation was
+  only 1/4 correct; OOS uncertain flag only 2/5 at threshold 0.20; general chat 8/8
+  by local LLM with correct script but weak Bengali content; Bengali multi-turn recall
+  1/2 strict. Memory/visual replies are deterministic grounded templates. No
+  REST/WebSocket API or phone integration yet (see
+  `documentation/phase_8_personal_ai_brain.md`)
+- **Next:** Phase 9 — Backend server (REST + WebSocket, auth, queues, monitoring)
 
 ## Hardware constraints (verified)
 
@@ -174,4 +188,7 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 - `documentation/phase_7_visual_memory.md` — local visual-memory store/search/delete
   behavior, CLIP ViT-B/32 retrieval proxy, Bengali text-query limitation, uncertainty
   threshold sweep, gaps
+- `documentation/phase_8_personal_ai_brain.md` — local LLM adapter, context manager,
+  deterministic decision engine, whitelisted tool router, grounded memory/visual
+  replies, real `qwen3.5:0.8b` evaluation results and honest model limitations, gaps
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

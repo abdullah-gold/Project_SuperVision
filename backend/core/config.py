@@ -68,6 +68,19 @@ class Settings(BaseSettings):
     visual_memory_embedding_device: str = "cpu"
     visual_memory_match_threshold: float = 0.20
 
+    # Personal AI brain / LLM (Phase 8): loopback Ollama only, cloud models blocked.
+    llm_model: str = "qwen3.5:0.8b"
+    llm_base_url: str = "http://127.0.0.1:11434"
+    llm_timeout_s: float = 120.0
+    llm_temperature: float = 0.2
+    llm_max_tokens: int = 256
+    llm_context_tokens: int = 4096
+    llm_seed: int = 42
+    llm_top_k: int = 3
+    llm_max_prompt_tokens: int = 1536
+    llm_visual_ttl_s: float = 300.0
+    brain_max_history_turns: int = 40
+
     @property
     def models_dir(self) -> Path:
         return self.data_dir / "models"

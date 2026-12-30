@@ -96,7 +96,19 @@ authenticated, with connection monitoring/reconnection.
   not supported with CLIP ViT-B/32** (mAP 0.0963 vs 0.4955 paired English) and default
   threshold 0.20 flags none of 5 out-of-scope probes (0.25 flags 3/5). No REST/API or
   phone integration yet; real user store untouched (`documentation/phase_7_visual_memory.md`)
-- Next: Phase 8 — Personal AI brain (local LLM, context manager, decision engine, tool router)
+- Phase 8 — Personal AI brain: **done for the local Python library + real Ollama
+  `qwen3.5:0.8b` on a 56-image evaluation-only CLIP store** (`backend/brain/`,
+  `backend/llm/` loopback-only, `backend/context_manager/`, deterministic
+  `backend/decision_engine/`, read-only whitelisted `backend/tool_router/`).
+  Routing/tool/language 30/30, deterministic no-LLM isolation 26/26, unsafe/mutation
+  refusals 17/17 with no LLM/tools/store change, visual honesty 8/8; English memory
+  search grounded 14/14 (native tool call 10/14 + fallback 4/14, top-1 proxy 78.6%,
+  top-3 92.9%); Bengali lexicon search 9/9 accepted with no LLM (~38 ms), out-of-lexicon
+  LLM translation only 1/4; OOS uncertain 2/5 at threshold 0.20; local LLM general chat
+  8/8 by script but weak Bengali content; multi-turn context included 2/2, strict reply
+  recall 1/2. Memory/visual replies are deterministic grounded templates. No REST/API
+  or phone integration yet (`documentation/phase_8_personal_ai_brain.md`)
+- Next: Phase 9 — Backend server (REST + WebSocket, auth, queues, monitoring)
 
 ## Development workflow
 
@@ -130,7 +142,7 @@ curl http://127.0.0.1:8000/health
 5. Speech recognition: Bengali/English/mixed, WER, latency — done
 6. Text-to-speech: Bengali/English, clarity, latency, interruption — done for local engines on synthetic prompt coverage
 7. Visual memory: save/search/delete observations, embeddings — done for local library + COCO retrieval proxy (Bengali text query limitation)
-8. Personal AI brain: LLM, context manager, decision engine, tool router
+8. Personal AI brain: LLM, context manager, decision engine, tool router — done for local Python library (lexicon-first Bengali; deterministic grounded replies; 0.8B chat limits measured)
 9. Backend server: REST + WebSocket, auth, queues, monitoring
 10. Database and storage: schema, migrations, backup, retention
 11. Android client: Kotlin, Compose, CameraX, audio

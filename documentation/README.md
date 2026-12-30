@@ -14,6 +14,7 @@ files touched, commands run, actual measured results, limitations, and next step
 | `phase_5_speech_recognition.md` | 5 — Speech recognition (Bengali + English + mixed) | local ASR baselines evaluated on full FLEURS bn test + full FLEURS en test (user-approved download) + smoke/mixed checks + Bengali robustness subset; cloud ASR adapters prepared, no live calls; real code-mixed speech, English robustness and phone-mic audio pending |
 | `phase_6_text_to_speech.md` | 6 — Text-to-speech (Bengali + English + mixed) | 5 local CPU engines evaluated on 162 synthetic prompts (latency/RTF/RSS/audio sanity, streaming + barge-in probes, ASR round-trip proxy); cloud TTS adapters prepared, no live calls; no naturalness/MOS, no phone playback test |
 | `phase_7_visual_memory.md` | 7 — Visual memory (save/search/delete observations, embeddings) | local SQLite + image store + CLIP ViT-B/32 (CPU) evaluated on existing COCO val2017 retrieval proxy (300 saved, 100 image queries, 79 English text queries); save/search/delete/prune/persistence verified; Bengali text queries measured as unsupported (mAP 0.0963); no REST/API or phone integration yet |
+| `phase_8_personal_ai_brain.md` | 8 — Personal AI brain (local LLM, context manager, decision engine, tool router) | local Python library evaluated end-to-end with real Ollama `qwen3.5:0.8b` + 56-image evaluation-only CLIP store: deterministic routing/policy 30/30 and 17/17, visual honesty 8/8, English memory search 14/14 grounded (10/14 native tool calls + fallback, top-1 78.6%/top-3 92.9%), Bengali lexicon search 9/9 accepted (out-of-lexicon LLM translation only 1/4), weak 0.8B Bengali chat/multi-turn quality, weak OOD flag at threshold 0.20 (2/5); no REST/API or phone integration yet |
 
 Related machine-readable/config docs:
 
@@ -23,4 +24,4 @@ Related machine-readable/config docs:
 - Dataset-level docs live on the data disk: `/mnt/supervision-ai/datasets/README.md`
   and each dataset's `manifests/ATTRIBUTION.md`.
 
-Next: Phase 8 — Personal AI brain (local LLM, context manager, decision engine, tool router).
+Next: Phase 9 — Backend server (REST + WebSocket, auth, queues, monitoring).
