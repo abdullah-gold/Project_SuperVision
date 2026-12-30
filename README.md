@@ -47,7 +47,21 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   LibriSpeech dummy, 7.30% on Piper TTS). Guarded cloud ASR adapters are added but
   disabled and never called. Real code-mixed speech, English robustness and real
   phone-microphone audio remain pending (see `documentation/phase_5_speech_recognition.md`)
-- **Next:** Phase 6 — Text-to-speech (Bengali/English, clarity, latency, interruption)
+- **Phase 6 — Text-to-speech:** five local CPU engines evaluated on 162 synthetic
+  Bengali/English/mixed seed phrases (810 engine×phrase pairs), with streaming and
+  barge-in probes and an ASR round-trip intelligibility proxy (not naturalness/MOS).
+  `shobdo_voice` (ONNX INT8, 24 kHz) is fastest and smallest — 17.8–24.5 ms median,
+  0.012–0.013 RTF, 123–128 MB peak RSS — and best on Bengali round-trip (11.28% micro
+  WER / 5.82% CER / 82.54% exact); `piper_en` is best for English-only replies
+  (5.84% WER / 3.55% CER / 91.53% exact); `piper_bn` is a strong Bengali alternative
+  (17.29% WER / 7.66% CER). `shobdo_voice`/`piper_bn`/`piper_en` synthesized all
+  162/162 prompts; MMS-TTS (CC-BY-NC-4.0) is slow (~1.1 GB RSS), single-script and
+  fails 112/810 pairs. Streaming pre-cancel/after-chunk cancel is ~0.01 ms and
+  in-flight barge-in discards the in-progress chunk (bounded by one chunk synthesis).
+  Guarded cloud TTS adapters are added but disabled and never called. No naturalness/
+  MOS listening test or real phone playback test yet (see
+  `documentation/phase_6_text_to_speech.md`)
+- **Next:** Phase 7 — Visual memory (save/search/delete observations, embeddings)
 
 ## Hardware constraints (verified)
 
@@ -138,4 +152,7 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 - `documentation/phase_5_speech_recognition.md` — Bengali/English/mixed ASR engine
   comparison on FLEURS Bengali + tiny English/mixed checks, robustness proxy, latency/
   memory/VRAM, cloud ASR adapter guard rails, gaps
+- `documentation/phase_6_text_to_speech.md` — Bengali/English/mixed local TTS engine
+  comparison (latency/RTF/RSS, audio sanity, streaming/barge-in, ASR round-trip proxy),
+  cloud TTS adapter guard rails, gaps
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

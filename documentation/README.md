@@ -12,6 +12,7 @@ files touched, commands run, actual measured results, limitations, and next step
 | `phase_3_computer_vision.md` | 3 — Computer vision | evaluation/tracking/fine-tune pipeline complete; obstacle/key fine-tune blocked on train split |
 | `phase_4_ocr.md` | 4 — OCR (Bengali + English) | local baseline evaluated on real BanglaWild + synthetic checks; cloud adapters prepared, no live calls; real English benchmark pending |
 | `phase_5_speech_recognition.md` | 5 — Speech recognition (Bengali + English + mixed) | local ASR baselines evaluated on full FLEURS bn test + full FLEURS en test (user-approved download) + smoke/mixed checks + Bengali robustness subset; cloud ASR adapters prepared, no live calls; real code-mixed speech, English robustness and phone-mic audio pending |
+| `phase_6_text_to_speech.md` | 6 — Text-to-speech (Bengali + English + mixed) | 5 local CPU engines evaluated on 162 synthetic prompts (latency/RTF/RSS/audio sanity, streaming + barge-in probes, ASR round-trip proxy); cloud TTS adapters prepared, no live calls; no naturalness/MOS, no phone playback test |
 
 Related machine-readable/config docs:
 
@@ -21,4 +22,4 @@ Related machine-readable/config docs:
 - Dataset-level docs live on the data disk: `/mnt/supervision-ai/datasets/README.md`
   and each dataset's `manifests/ATTRIBUTION.md`.
 
-Next: Phase 6 — Text-to-speech (Bengali/English, clarity, latency, interruption).
+Next: Phase 7 — Visual memory (save/search/delete observations, embeddings).

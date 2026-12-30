@@ -35,6 +35,7 @@ dependencies = [
     "onnxruntime>=1.32.0",
     "faster-whisper>=1.2.1",
     "sherpa-onnx>=2.0.4",
+    "piper-tts>=1.9.3",
 ]
 
 [dependency-groups]

@@ -54,6 +54,15 @@ class Settings(BaseSettings):
     azure_speech_region: str = ""
     azure_speech_key: str = ""
 
+    # TTS (Phase 6): local-first defaults. Cloud TTS is opt-in only.
+    tts_engine: str = "shobdo_voice"
+    tts_language: str = "bn"
+    tts_voice: str = ""
+    tts_cloud_enabled: bool = False
+    google_cloud_tts_api_key: str = ""
+    azure_tts_region: str = ""
+    azure_tts_key: str = ""
+
     @property
     def models_dir(self) -> Path:
         return self.data_dir / "models"
@@ -65,6 +74,10 @@ class Settings(BaseSettings):
     @property
     def asr_models_dir(self) -> Path:
         return self.models_dir / "asr"
+
+    @property
+    def tts_models_dir(self) -> Path:
+        return self.models_dir / "tts"
 
     @property
     def datasets_dir(self) -> Path:

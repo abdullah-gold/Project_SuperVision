@@ -1016,6 +1016,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pathvalidate"
+version = "3.3.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/fa/2a/52a8da6fe965dea6192eb716b357558e103aea0a1e9a8352ad575a8406ca/pathvalidate-3.3.1.tar.gz", hash = "sha256:b18c07212bfead624345bb8e1d6141cdcf15a39736994ea0b94035ad2b1ba177", size = 63262, upload-time = "2025-06-15T09:07:20.736Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9a/70/875f4a23bfc4731703a5835487d0d2fb999031bd415e7d17c0ae615c18b7/pathvalidate-3.3.1-py3-none-any.whl", hash = "sha256:5263baab691f8e1af96092fa5137ee17df5bdfbd6cff1fcac4d6ef4bc2e1735f", size = 24305, upload-time = "2025-06-15T09:07:19.117Z" },
+]
+
+[[package]]
 name = "pillow"
 version = "13.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1035,6 +1044,23 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/8e/ed/d504165ef79af6fafe25c76726cf30f544cc236002f7ed054f1d51adc4ff/pillow-13.0.0-pp312-pypy312_pp80-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:93ff9c9c3663ce23aaa5d0b6b6abac55359e2a0c06c7e30f3771829af816be63", size = 5464358, upload-time = "2026-10-16T22:18:02.779Z" },
     { url = "https://files.pythonhosted.org/packages/7b/fe/a10aba5503ca13e9e009b8bd0a1a4ce5584bdce246245fd6f3a83701369c/pillow-13.0.0-pp312-pypy312_pp80-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e65dd6e75de67b2362a4fa3e16aa627595f65054dc4ec73d64680c84d592fa61", size = 6043514, upload-time = "2026-10-16T22:18:04.538Z" },
     { url = "https://files.pythonhosted.org/packages/c0/37/66b12dc476041fe523bca29c9d58fbf1ea92a4eaf73acfb9e993948f1191/pillow-13.0.0-pp312-pypy312_pp80-win_amd64.whl", hash = "sha256:567f20f1c75897d7663830da6ea8af719e03d712b1d9ee7f813319f9ece42e5a", size = 7366030, upload-time = "2026-10-16T22:18:06.638Z" },
+]
+
+[[package]]
+name = "piper-tts"
+version = "1.9.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "onnxruntime" },
+    { name = "pathvalidate" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5e/6b/47f2ec511db55c47905481a57e4c299d259bb12aa52061adc0cc5201f8f2/piper_tts-1.9.3.tar.gz", hash = "sha256:f058bbda4dcba0ef028ca924208e5405cde32c96b44fe3b29ba06026a28dd4ba", size = 24993928, upload-time = "2026-12-28T20:30:04.286Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e8/1a/66d95bd0cf8b7ae5bbc89ba538c03583021b6ed06c3a458fdf291fb87b12/piper_tts-1.9.3-cp39-abi3-macosx_10_9_x86_64.whl", hash = "sha256:6d513cd25408d510900cecc6341c7ee9ce0d8fac6df25714ba265267b5d546c8", size = 34793074, upload-time = "2026-12-28T20:29:49.613Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/53/d6566fd0ee6785ee499dc1987dace709b37673ac29a604a28be1dacd2ac7/piper_tts-1.9.3-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:8b45d4c01c5e1489333de5a980e3083015aac380b6b1025083fb032baa195df3", size = 34800870, upload-time = "2026-12-28T20:29:52.762Z" },
+    { url = "https://files.pythonhosted.org/packages/72/54/b60982f9899e73e26a7525276ab134a445386efc9ab0d6e8809c48d70337/piper_tts-1.9.3-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:4081591d23ca56b4d70be43216dc1541d32cad3dd13ef6b38f1bba7b23ef65df", size = 34812832, upload-time = "2026-12-28T20:29:55.715Z" },
+    { url = "https://files.pythonhosted.org/packages/52/a0/4c6cbb48f649325f6085671316030e9cf359f21a8d57956735169aa00bc8/piper_tts-1.9.3-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f84d62c0135feead44764c4c01c4c16c6808dff6494318f77002213ed72d6002", size = 34812500, upload-time = "2026-12-28T20:29:58.537Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/01/8554117faaccb410c6010df0ab1f5e4ed0d754b1127a6d531b80cdfbb855/piper_tts-1.9.3-cp39-abi3-win_amd64.whl", hash = "sha256:afa19c21053251dfbcacf803b8ec56c34c905a25b75b65e7a5216ac6d711bf7c", size = 34805038, upload-time = "2026-12-28T20:30:01.392Z" },
 ]
 
 [[package]]
@@ -1643,6 +1669,7 @@ dependencies = [
     { name = "onnxruntime" },
     { name = "opencv-python-headless" },
     { name = "pillow" },
+    { name = "piper-tts" },
     { name = "psutil" },
     { name = "pycocotools" },
     { name = "pydantic" },
@@ -1682,6 +1709,7 @@ requires-dist = [
     { name = "onnxruntime", specifier = ">=1.32.0" },
     { name = "opencv-python-headless", specifier = ">=4.10" },
     { name = "pillow", specifier = ">=10.0" },
+    { name = "piper-tts", specifier = ">=1.9.3" },
     { name = "psutil", specifier = ">=5.9" },
     { name = "pycocotools", specifier = ">=2.0.11" },
     { name = "pydantic", specifier = ">=2.7" },

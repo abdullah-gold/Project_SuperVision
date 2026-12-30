@@ -75,7 +75,17 @@ authenticated, with connection monitoring/reconnection.
   median, 0.060 RTF, 346 MB GPU) and fails on forced Bengali; guarded cloud ASR adapters
   added but disabled/not called; real code-mixed speech, English robustness or phone-mic
   audio not yet available) (`documentation/phase_5_speech_recognition.md`)
-- Next: Phase 6 — Text-to-speech (Bengali/English, clarity, latency, interruption)
+- Phase 6 — Text-to-speech: **done for local engines on synthetic prompt coverage**
+  (5 local CPU engines evaluated on 162 Bengali/English/mixed seed phrases = 810 pairs:
+  latency/RTF/RSS/audio sanity, streaming + pre-cancel/after-chunk/in-flight barge-in
+  probes, ASR round-trip intelligibility proxy). `shobdo_voice` is default (fastest,
+  smallest, full prompt coverage, best Bengali round-trip 11.28% WER / 5.82% CER);
+  `piper_en` is best English-only (5.84% WER / 3.55% CER); `piper_bn` is a strong
+  Bengali alternative (17.29% WER); MMS-TTS is slow/single-script/CC-BY-NC-4.0 with
+  112 script errors. Guarded cloud TTS adapters added but disabled/not called; no
+  naturalness/MOS or real phone playback test yet; mixed round-trip is confounded by
+  Phase 5 ASR code-mixing limits (`documentation/phase_6_text_to_speech.md`)
+- Next: Phase 7 — Visual memory (save/search/delete observations, embeddings)
 
 ## Development workflow
 
@@ -106,8 +116,8 @@ curl http://127.0.0.1:8000/health
 2. Dataset engineering (objects, obstacles, Bengali/English OCR, speech, scenes)
 3. Computer vision: detection + tracking, fine-tune, evaluate — done for available data
 4. OCR: Bengali + English comparison and evaluation — done for local engines on available data
-5. Speech recognition: Bengali/English/mixed, WER, latency
-6. Text-to-speech: Bengali/English, clarity, latency, interruption
+5. Speech recognition: Bengali/English/mixed, WER, latency — done
+6. Text-to-speech: Bengali/English, clarity, latency, interruption — done for local engines on synthetic prompt coverage
 7. Visual memory: save/search/delete observations, embeddings
 8. Personal AI brain: LLM, context manager, decision engine, tool router
 9. Backend server: REST + WebSocket, auth, queues, monitoring
