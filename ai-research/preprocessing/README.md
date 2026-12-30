@@ -27,7 +27,7 @@ uv run python ai-research/preprocessing/dataset_audit.py \
 |---|---|---|
 | `build_coco_manifest.py` | COCO 2017 val (uses JSON; skips crowd boxes) | `objects/coco_2017` |
 | `extract_coco_from_parquet.py` | Extracts val2017 JPEGs from HF parquet mirror (`uv run --with pyarrow`) | `objects/coco_2017/raw/val2017` |
-| `build_fleurs_manifest.py` | FLEURS Bengali test (uses `soundfile` for FLOAT WAVs) | `speech/fleurs_bn` |
+| `build_fleurs_manifest.py` | FLEURS test manifest (default Bengali; `--language en_us --dataset-name fleurs_en` for the approved English test download; uses `soundfile` for FLOAT WAVs) | `speech/fleurs_bn`, `speech/fleurs_en` |
 | `make_synthetic_speech.py` | Phase 5 synthetic ASR pipeline checks: `--mode en` (Piper TTS, needs `uv run --with piper-tts`) and `--mode mixed` (Shobdo Voice v2 Pro via local upstream repo clone) → 16 kHz mono WAV | `speech/synthetic_en_tts`, `speech/synthetic_mixed_tts` |
 | `extract_librispeech_dummy.py` | Tiny real-English smoke set from `hf-internal-testing/librispeech_asr_dummy` parquet (9.2 MB; needs `uv run --with pyarrow`) | `speech/librispeech_dummy` |
 | `build_banglawild_manifest.py` | BanglaWild CSV + images (PNG fallback, NFC text, stem IDs) | `bengali_ocr/banglawild` |
@@ -44,6 +44,8 @@ uv run python ai-research/preprocessing/dataset_audit.py \
   and the `synthetic_en_tts` speech pipeline check.
 - `data/mix_seed_phrases.txt` — 40 Bengali-English mixed phrases (same never-cross rule),
   also used for the `synthetic_mixed_tts` speech pipeline check.
+- `speech/fleurs_en/` (647 utterances, 1.77 h) is the real English read-speech eval set,
+  downloaded 2026-12-30 with explicit user approval; see its `manifests/ATTRIBUTION.md`.
 - `speech/synthetic_*` and `speech/librispeech_dummy` are tiny (40-73 utterances)
   generated/evaluation-only test sets; see each dataset's `README.md` on the data disk.
   Piper TTS voice weights are kept under `/mnt/supervision-ai/models/tts/piper/` (not a

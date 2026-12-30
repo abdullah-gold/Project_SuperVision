@@ -18,7 +18,8 @@ Rules:
 
 - Never commit datasets, model weights, experiment outputs, or private captures.
 - Every result must come from an executed script with recorded metrics and environment.
-- Only evaluation splits (COCO val, Open Images val subset, FLEURS bn test, LibriSpeech
-  dummy smoke set, BanglaWild) and tiny synthetic OCR/speech sets are present so far; do
+- Only evaluation splits (COCO val, Open Images val subset, FLEURS bn test, FLEURS en
+  test, LibriSpeech dummy smoke set, BanglaWild) and tiny synthetic OCR/speech sets are
+  present so far; do
   not train/fine-tune on eval splits. BanglaWild is CC-BY-NC-4.0 and evaluation-only;
   the synthetic TTS sets are pipeline checks, not real-world evidence.

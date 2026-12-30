@@ -211,6 +211,32 @@ def test_build_fleurs_manifest_reads_tsv_and_wav(tmp_path: Path) -> None:
     assert len(records[0]["sha256"]) == 64
 
 
+def test_build_fleurs_manifest_supports_dataset_name_and_language(tmp_path: Path) -> None:
+    data_root = tmp_path / "datasets"
+    fleurs_dir = data_root / "speech" / "fleurs_en"
+    audio_dir = fleurs_dir / "raw" / "test"
+    audio_dir.mkdir(parents=True)
+    wav_path = audio_dir / "utt1.wav"
+    sf.write(str(wav_path), np.zeros(16000, dtype=np.float32), 16000, subtype="FLOAT")
+    tsv = "123\tutt1.wav\traw text\thello world\thello world\t16000\tFEMALE"
+    (fleurs_dir / "raw" / "test.tsv").write_text(tsv + "\n", encoding="utf-8")
+
+    out_manifest = fleurs_dir / "manifests" / "manifest.jsonl"
+    stats = build_fleurs_manifest(
+        fleurs_dir=fleurs_dir,
+        data_root=data_root,
+        out_manifest=out_manifest,
+        language="en_us",
+        dataset_name="fleurs_en",
+    )
+    records = read_jsonl(out_manifest)
+    assert stats["records"] == 1
+    assert stats["language"] == "en_us"
+    assert records[0]["dataset"] == "fleurs_en"
+    assert records[0]["sample_id"] == "fleurs_en:en_us:test:utt1"
+    assert records[0]["path"] == "speech/fleurs_en/raw/test/utt1.wav"
+
+
 def test_build_banglawild_manifest_handles_png_fallback_and_nfc(tmp_path: Path) -> None:
     data_root = tmp_path / "datasets"
     bw_dir = data_root / "bengali_ocr" / "banglawild"

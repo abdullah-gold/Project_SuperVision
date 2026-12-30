@@ -66,13 +66,15 @@ authenticated, with connection monitoring/reconnection.
   adapters added but disabled/not called; no real English benchmark or keys yet)
   (`documentation/phase_4_ocr.md`)
 - Phase 5 — Speech recognition: **done for local engines on available data** (4 local
-  ASR engines evaluated on all 920 FLEURS Bengali test utterances + tiny real-English
-  LibriSpeech dummy + synthetic English/mixed TTS checks + 7-condition robustness proxy
-  on a 100-utterance FLEURS subset; Bangla Zipformer CPU INT8 best on Bengali at 7.41%
-  micro WER / 1.95% micro CER, 250.8 ms median, no GPU, most robust; generic
-  Whisper-small best on English smoke checks but fails on forced Bengali; guarded cloud
-  ASR adapters added but disabled/not called; no real English benchmark, real code-mixed
-  speech or phone-mic audio yet) (`documentation/phase_5_speech_recognition.md`)
+  ASR engines evaluated on all 920 FLEURS Bengali test utterances + all 647 FLEURS
+  English test utterances (user-approved download) + tiny LibriSpeech dummy smoke set +
+  synthetic English/mixed TTS checks + 7-condition Bengali robustness proxy on a
+  100-utterance FLEURS subset; Bangla Zipformer CPU INT8 best on Bengali at 7.41% micro
+  WER / 1.95% micro CER, 250.8 ms median, no GPU, most robust; Whisper-small is the only
+  usable English engine at 6.83% WER / 2.69% CER / 37.71% exact on FLEURS en_us (547 ms
+  median, 0.060 RTF, 346 MB GPU) and fails on forced Bengali; guarded cloud ASR adapters
+  added but disabled/not called; real code-mixed speech, English robustness or phone-mic
+  audio not yet available) (`documentation/phase_5_speech_recognition.md`)
 - Next: Phase 6 — Text-to-speech (Bengali/English, clarity, latency, interruption)
 
 ## Development workflow

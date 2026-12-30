@@ -18,7 +18,7 @@ from typing import Any
 
 DEFAULT_OUT_DIR = Path("/mnt/supervision-ai/experiments/phase5")
 ENGINES = ("bangla_zipformer", "shobdo_v3_mobile", "whisper_small", "shobdo_ear")
-REAL_DATASETS = ("fleurs_bn", "librispeech_dummy")
+REAL_DATASETS = ("fleurs_bn", "fleurs_en", "librispeech_dummy")
 SYNTHETIC_DATASETS = ("synthetic_en_tts", "synthetic_mixed_tts")
 ALL_DATASETS = REAL_DATASETS + SYNTHETIC_DATASETS
 ROBUSTNESS_CONDITIONS = (
@@ -157,6 +157,7 @@ def main(argv: list[str] | None = None) -> int:
         "robustness": {},
         "robustness_deltas": {},
         "breakdowns_fleurs_bn": {},
+        "breakdowns_fleurs_en": {},
         "best": {},
         "missing": [],
         "all_runs": len(runs),
@@ -180,8 +181,8 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             bucket = "real_world" if dataset in REAL_DATASETS else "synthetic"
             summary[bucket].setdefault(dataset, {})[engine] = run
-            if dataset == "fleurs_bn":
-                summary["breakdowns_fleurs_bn"][engine] = run.get("breakdowns", {})
+            if dataset in ("fleurs_bn", "fleurs_en"):
+                summary[f"breakdowns_{dataset}"][engine] = run.get("breakdowns", {})
 
     for engine in ENGINES:
         conditions_present = [
@@ -224,6 +225,8 @@ def main(argv: list[str] | None = None) -> int:
     summary["best"] = {
         "fleurs_bn_best_wer_engine": best_engine("fleurs_bn"),
         "fleurs_bn_best_latency_engine": best_latency_engine("fleurs_bn"),
+        "fleurs_en_best_wer_engine": best_engine("fleurs_en"),
+        "fleurs_en_best_latency_engine": best_latency_engine("fleurs_en"),
         "librispeech_dummy_best_wer_engine": best_engine("librispeech_dummy"),
         "synthetic_en_tts_best_wer_engine": best_engine("synthetic_en_tts"),
         "synthetic_mixed_tts_best_wer_engine": best_engine("synthetic_mixed_tts"),
@@ -245,106 +248,125 @@ def main(argv: list[str] | None = None) -> int:
         "15 GB RAM). Model-card numbers are not included. Latency = engine call time only",
         "(excludes WAV loading and corruption generation); RTF = latency / audio duration.",
         "",
-        "## 1. Real Bengali read speech — FLEURS bn_in test (n=920, 3.43 h, CC-BY-4.0)",
-        "",
-        "Evaluation-only split. Read speech, not telephone/noisy/spontaneous audio; FLEURS",
-        "TSV gender column is all MALE (metadata quirk) and no speaker ID is available.",
-        "`bangla_zipformer` splits audio longer than 18 s at low-energy points; whisper-family",
-        "engines decode the full clip in one call (30 s window padding).",
-        "",
     ]
-    rows: list[list[str]] = []
-    for engine in ENGINES:
-        entry = summary["real_world"].get("fleurs_bn", {}).get(engine)
-        if not entry:
-            continue
-        m = entry["metrics"]
-        lat = entry["latency"]
-        info = entry["engine_info"]
-        rows.append(
+
+    def real_fleurs_table(
+        section: str, dataset: str, title: str, note: str, lang_label: str
+    ) -> None:
+        md.extend([f"## {section}. {title}", "", note, ""])
+        rows: list[list[str]] = []
+        for engine in ENGINES:
+            entry = summary["real_world"].get(dataset, {}).get(engine)
+            if not entry:
+                continue
+            m = entry["metrics"]
+            lat = entry["latency"]
+            info = entry["engine_info"]
+            rows.append(
+                [
+                    ENGINE_LABELS.get(engine, engine),
+                    str(info.get("device", entry["config"].get("engine_device", "—")).upper()),
+                    entry["config"].get("engine_compute_type") or "—",
+                    model_size_mb(entry),
+                    fmt_pct(m["micro_wer"]),
+                    fmt_pct(m["macro_wer"]),
+                    fmt_pct(m["micro_cer"]),
+                    fmt_pct(m["macro_cer"]),
+                    fmt_pct(m["exact_match_rate"]),
+                    fmt_pct(m["empty_prediction_rate"]),
+                    fmt_ms(lat.get("median_ms")),
+                    fmt_ms(lat.get("p95_ms")),
+                    fmt_num(lat.get("rtf_median")),
+                    fmt_num(lat.get("total_latency_s"), 1),
+                    f"{entry['cpu_peak_rss_mb']:.0f}",
+                    gpu_peak(entry),
+                ]
+            )
+        md.extend(
+            table(
+                [
+                    "Engine",
+                    "Device",
+                    "Compute",
+                    "Size",
+                    "micro WER",
+                    "macro WER",
+                    "micro CER",
+                    "macro CER",
+                    "exact",
+                    "empty pred",
+                    "median ms",
+                    "p95 ms",
+                    "median RTF",
+                    "total proc s",
+                    "peak RSS MB",
+                    "GPU proc peak",
+                ],
+                rows,
+            )
+        )
+        md.extend(
             [
-                ENGINE_LABELS.get(engine, engine),
-                str(info.get("device", entry["config"].get("engine_device", "—")).upper()),
-                entry["config"].get("engine_compute_type") or "—",
-                model_size_mb(entry),
-                fmt_pct(m["micro_wer"]),
-                fmt_pct(m["macro_wer"]),
-                fmt_pct(m["micro_cer"]),
-                fmt_pct(m["macro_cer"]),
-                fmt_pct(m["exact_match_rate"]),
-                fmt_pct(m["empty_prediction_rate"]),
-                fmt_ms(lat.get("median_ms")),
-                fmt_ms(lat.get("p95_ms")),
-                fmt_num(lat.get("rtf_median")),
-                fmt_num(lat.get("total_latency_s"), 1),
-                f"{entry['cpu_peak_rss_mb']:.0f}",
-                gpu_peak(entry),
+                "",
+                "WER/CER can exceed 100% when a model emits many insertions (e.g. Whisper-small",
+                "language-forced baseline on Bengali). Exact match is strict normalised string",
+                "equality before any spelling repair (no post-correction applied in Phase 5).",
+                "",
             ]
         )
-    md.extend(
-        table(
-            [
-                "Engine",
-                "Device",
-                "Compute",
-                "Size",
-                "micro WER",
-                "macro WER",
-                "micro CER",
-                "macro CER",
-                "exact",
-                "empty pred",
-                "median ms",
-                "p95 ms",
-                "median RTF",
-                "total proc s",
-                "peak RSS MB",
-                "GPU proc peak",
-            ],
-            rows,
-        )
-    )
-    md.extend(
-        [
-            "",
-            "WER/CER can exceed 100% when a model emits many insertions (e.g. Whisper-small",
-            "language-forced baseline on Bengali). Exact match is strict normalised string",
-            "equality before any spelling repair (no post-correction applied in Phase 5).",
-            "",
-        ]
-    )
-    best_wer = summary["best"].get("fleurs_bn_best_wer_engine")
-    best_lat = summary["best"].get("fleurs_bn_best_latency_engine")
-    if best_wer:
-        md.append(
-            f"- Best measured Bengali WER: **{ENGINE_LABELS.get(best_wer, best_wer)}** "
-            f"({fmt_pct(summary['real_world']['fleurs_bn'][best_wer]['metrics']['micro_wer'])} micro WER)."
-        )
-    if best_lat:
-        md.append(
-            f"- Lowest median latency on Bengali: **{ENGINE_LABELS.get(best_lat, best_lat)}** "
-            f"({fmt_ms(summary['real_world']['fleurs_bn'][best_lat]['latency']['median_ms'])} ms)."
-        )
-    md.append("")
+        best_wer = summary["best"].get(f"{dataset}_best_wer_engine")
+        best_lat = summary["best"].get(f"{dataset}_best_latency_engine")
+        if best_wer:
+            md.append(
+                f"- Best measured {lang_label} WER: **{ENGINE_LABELS.get(best_wer, best_wer)}** "
+                f"({fmt_pct(summary['real_world'][dataset][best_wer]['metrics']['micro_wer'])} micro WER)."
+            )
+        if best_lat:
+            md.append(
+                f"- Lowest median latency on {lang_label}: **{ENGINE_LABELS.get(best_lat, best_lat)}** "
+                f"({fmt_ms(summary['real_world'][dataset][best_lat]['latency']['median_ms'])} ms)."
+            )
+        md.append("")
 
-    md.extend(["### Duration-bucket breakdown on FLEURS bn (micro WER / CER / exact)", ""])
-    buckets = ["<8s", "8-12s", "12-18s", ">=18s"]
-    rows = []
-    for engine in ENGINES:
-        groups = summary["breakdowns_fleurs_bn"].get(engine, {}).get("duration_bucket", {})
-        row = [ENGINE_LABELS.get(engine, engine)]
-        for bucket in buckets:
-            g = groups.get(bucket)
-            if not g:
-                row.append("—")
-            else:
-                row.append(
-                    f"n={g['num_samples']}; WER {fmt_pct(g['micro_wer'])}; "
-                    f"CER {fmt_pct(g['micro_cer'])}; exact {fmt_pct(g['exact_match_rate'])}"
-                )
-        rows.append(row)
-    md.extend(table(["Engine", *buckets], rows))
-    md.append("")
+        md.extend([f"### Duration-bucket breakdown on {dataset} (micro WER / CER / exact)", ""])
+        buckets = ["<8s", "8-12s", "12-18s", ">=18s"]
+        rows = []
+        for engine in ENGINES:
+            groups = summary[f"breakdowns_{dataset}"].get(engine, {}).get("duration_bucket", {})
+            row = [ENGINE_LABELS.get(engine, engine)]
+            for bucket in buckets:
+                g = groups.get(bucket)
+                if not g:
+                    row.append("—")
+                else:
+                    row.append(
+                        f"n={g['num_samples']}; WER {fmt_pct(g['micro_wer'])}; "
+                        f"CER {fmt_pct(g['micro_cer'])}; exact {fmt_pct(g['exact_match_rate'])}"
+                    )
+            rows.append(row)
+        md.extend(table(["Engine", *buckets], rows))
+        md.append("")
+
+    real_fleurs_table(
+        "1",
+        "fleurs_bn",
+        "Real Bengali read speech — FLEURS bn_in test (n=920, 3.43 h, CC-BY-4.0)",
+        "Evaluation-only split. Read speech, not telephone/noisy/spontaneous audio; FLEURS\n"
+        "TSV gender column is all MALE (metadata quirk) and no speaker ID is available.\n"
+        "`bangla_zipformer` splits audio longer than 18 s at low-energy points; whisper-family\n"
+        "engines decode the full clip in one call (30 s window padding).",
+        "Bengali",
+    )
+    real_fleurs_table(
+        "2",
+        "fleurs_en",
+        "Real English read speech — FLEURS en_us test (n=647, 1.77 h, CC-BY-4.0)",
+        "Evaluation-only split, downloaded 2026-12-30 with explicit user approval. Read speech,\n"
+        "not telephone/noisy/spontaneous audio; 16 kHz mono, FEMALE 412 / MALE 235, no speaker\n"
+        "ID in the TSV. Whisper-family engines use `language=en`; Bengali-specialised engines\n"
+        "ignore the language hint and mostly emit Bengali-script transliterations/garbage.",
+        "English",
+    )
 
     def dataset_table(
         dataset: str,
@@ -395,19 +417,19 @@ def main(argv: list[str] | None = None) -> int:
 
     dataset_table(
         "librispeech_dummy",
-        "2. Real English smoke test — LibriSpeech dummy validation (n=73, 1 speaker, 8.0 min)",
-        "Tiny real-English sanity check only, NOT an English benchmark. Whisper-small is the "
-        "English-capable baseline; the Bengali-specialised engines are not expected to transcribe "
-        "English well (Shobdo Ear targets Bangla/Banglish, Shobdo-ASR-v3-Mobile is a Bangla fine-tune).",
+        "3. Real English smoke test — LibriSpeech dummy validation (n=73, 1 speaker, 8.0 min)",
+        "Tiny single-speaker real-English sanity check only; FLEURS en_us (§2) is now the "
+        "real-English read-speech benchmark. Whisper-small is the English-capable baseline; the "
+        "Bengali-specialised engines are not expected to transcribe English well.",
     )
     dataset_table(
         "synthetic_en_tts",
-        "3. Synthetic English TTS pipeline check — Piper en_US-lessac-medium (n=59)",
+        "4. Synthetic English TTS pipeline check — Piper en_US-lessac-medium (n=59)",
         "Synthetic single-voice TTS phrases; pipeline validation only, NOT real-world accuracy.",
     )
     dataset_table(
         "synthetic_mixed_tts",
-        "4. Synthetic Bengali-English mixed TTS pipeline check — Shobdo Voice v2 Pro (n=40, 2 voices)",
+        "5. Synthetic Bengali-English mixed TTS pipeline check — Shobdo Voice v2 Pro (n=40, 2 voices)",
         "Synthetic code-mixed phrases (Bangla script + English words/numbers) spoken by a "
         "Bangla-native TTS; pipeline validation only. TTS number/currency reading can differ from "
         "the written reference (e.g. ১২৩৪৫ or 9:30), which inflates WER for every engine.",
@@ -415,7 +437,7 @@ def main(argv: list[str] | None = None) -> int:
 
     md.extend(
         [
-            "## 5. Robustness proxy — FLEURS bn deterministic 100-utterance subset (seed 42)",
+            "## 6. Robustness proxy — FLEURS bn deterministic 100-utterance subset (seed 42)",
             "",
             "Corruptions are applied to the same 16 kHz audio: white Gaussian noise at target SNR",
             "relative to speech power, 300–3400 Hz 4th-order Butterworth telephony band-pass, and",

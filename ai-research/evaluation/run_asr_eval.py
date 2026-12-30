@@ -3,6 +3,7 @@
 
 Datasets (all evaluation-only; never trained on):
   - fleurs_bn               920 real read-speech Bengali utterances (3.43 h, CC-BY-4.0)
+  - fleurs_en               647 real read-speech English utterances (1.77 h, CC-BY-4.0)
   - librispeech_dummy       73 real English utterances (LibriSpeech dummy, smoke only)
   - synthetic_en_tts        59 Piper TTS English utterances (synthetic pipeline check)
   - synthetic_mixed_tts     40 Shobdo Voice TTS Bengali-English utterances (pipeline check)
@@ -79,6 +80,16 @@ DATASETS: dict[str, dict[str, Any]] = {
         "synthetic": False,
         "notes": "FLEURS bn_in test split: 920 read-speech utterances (3.43 h), 16 kHz mono; "
         "not noisy/telephone audio and not spontaneous speech; TSV gender column is all MALE (quirk).",
+    },
+    "fleurs_en": {
+        "manifest": "speech/fleurs_en/manifests/manifest.jsonl",
+        "split": "test",
+        "language": "en",
+        "license": "CC-BY-4.0",
+        "real_world": True,
+        "synthetic": False,
+        "notes": "FLEURS en_us test split: 647 read-speech utterances (1.77 h), 16 kHz mono; "
+        "FEMALE 412 / MALE 235; no speaker ID; not noisy/telephone audio.",
     },
     "librispeech_dummy": {
         "manifest": "speech/librispeech_dummy/manifests/manifest.jsonl",

@@ -1,15 +1,16 @@
 # Phase 5 — Speech Recognition Report (Bengali + English + mixed)
 
 Date: 2026-12-30 · Status: **local ASR baselines implemented and evaluated on FLEURS
-Bengali test (all 920 utterances) plus a tiny real-English smoke set and synthetic
-English/mixed pipeline checks; local CPU/GPU baselines measured, cloud ASR adapters
-prepared but never called; real English benchmark, real phone-mic audio and mixed-speech
-real data remain pending**
+Bengali test (all 920 utterances) and FLEURS English test (all 647 utterances), plus a
+tiny real-English smoke set, synthetic English/mixed pipeline checks and a 7-condition
+Bengali robustness proxy; cloud ASR adapters prepared but never called; real code-mixed
+speech, English robustness and real phone-mic audio remain pending**
 
 > **Scope and honesty note:** every number in this report was measured on this machine
 > (GTX 1050 Ti 4 GiB + 6-core Ryzen 5 3500X + 15 GiB RAM) with the scripts in
 > `ai-research/evaluation/` and the engines in `backend/asr/`. No engine was trained or
-> tuned on the evaluation data. FLEURS is CC-BY-4.0 and evaluation-only (split=test).
+> tuned on the evaluation data. FLEURS (Bengali and English) is CC-BY-4.0 and
+evaluation-only (split=test); FLEURS `en_us` was downloaded after explicit user approval.
 > The synthetic TTS sets and the 73-utterance LibriSpeech dummy set are tiny pipeline/
 > smoke checks, **not** real-world benchmarks. Model-card numbers are not repeated as
 > our results; only our measured numbers are reported. No cloud ASR API was called (no
@@ -20,7 +21,7 @@ real data remain pending**
 | Phase 5 requirement | Outcome |
 |---|---|
 | Bengali ASR | 4 local engines evaluated on all 920 FLEURS bn_in test utterances (3.43 h): `bangla_zipformer` (ONNX INT8, CPU), `shobdo_ear` (ONNX INT8 streaming CTC, CPU), `shobdo_v3_mobile` (Whisper-small CTranslate2 INT8, Bangla fine-tune, GPU), `whisper_small` (generic multilingual CTranslate2 INT8 baseline, GPU) |
-| English ASR | Tiny real-English smoke test (`librispeech_dummy`, 73 utterances, 1 speaker) + synthetic Piper English TTS check (59 phrases). **No real English benchmark yet** (FLEURS en_us / LibriSpeech dev-clean not downloaded; approval requested) |
+| English ASR | Real English benchmark: all 647 FLEURS `en_us` test utterances (1.77 h), downloaded with explicit user approval, plus tiny real-English smoke test (`librispeech_dummy`, 73 utterances, 1 speaker) and synthetic Piper English TTS check (59 phrases) |
 | Bengali-English mixed | Synthetic code-mixed TTS check (40 phrases, 2 voices, Shobdo Voice v2 Pro) run through all 4 engines; **no real code-mixed speech data yet** |
 | Accuracy metrics | Normalised micro + macro WER and CER, exact-match rate, empty-prediction rate, substitution/insertion/deletion counts, duration-bucket breakdowns |
 | Speed / resources | Median/p95 latency, median/mean RTF, throughput, model load time, peak CPU RSS, per-process GPU memory (via nvidia-smi), model sizes |
@@ -73,6 +74,7 @@ real data remain pending**
 | Dataset | Split | Size | Source / license | Use |
 |---|---|---|---|---|
 | FLEURS bn_in | test (all) | 920 utterances, 12,360 s (3.43 h), median 12.78 s, max 34.56 s | Google FLEURS, CC-BY-4.0 | Primary real Bengali read-speech evaluation, eval-only. Gender column is all MALE (metadata quirk); no speaker ID |
+| FLEURS en_us | test (all) | 647 utterances, 6,388 s (1.77 h), median 9.48 s, max 29.3 s; FEMALE 412 / MALE 235 | Google FLEURS, CC-BY-4.0; raw tar ~277 MiB (~290 MB) | Real English read-speech benchmark, eval-only. Downloaded 2026-12-30 with explicit user approval (`namaw`); no speaker ID |
 | LibriSpeech dummy | validation→test | 73 utterances, 481 s (8.0 min), 1 speaker (1272) | `hf-internal-testing/librispeech_asr_dummy` (9.2 MB parquet; LibriSpeech-derived) | Tiny real-English smoke test only; NOT an English benchmark |
 | synthetic_en_tts | test | 59 utterances, 65.1 s, 1 voice | Local Piper TTS `en_US-lessac-medium` from `data/en_seed_phrases.txt` | Synthetic English pipeline check only |
 | synthetic_mixed_tts | test | 40 utterances, 82.3 s, 2 voices (`bd_female`/`bd_male`) | Local Shobdo Voice v2 Pro TTS from `data/mix_seed_phrases.txt` | Synthetic Bengali-English code-mixed pipeline check only |
@@ -80,8 +82,13 @@ real data remain pending**
 Phase 5 added `ai-research/preprocessing/make_synthetic_speech.py` and
 `extract_librispeech_dummy.py`; all three new manifests passed
 `dataset_audit.py --hash-files` with **0 errors / 0 warnings** and are registered in
-`configs/datasets.yaml`. FLEURS Bengali (Phase 2) remained the only real Bengali speech
-set; no large dataset was downloaded in Phase 5.
+`configs/datasets.yaml`. FLEURS Bengali (Phase 2) was the only real Bengali speech set.
+After the initial Phase 5 runs, the user approved and we downloaded FLEURS `en_us` test
+(test.tsv + `test.tar.gz`, 647 utterances, 1.77 h) to
+`/mnt/supervision-ai/datasets/speech/fleurs_en/`; `build_fleurs_manifest.py` gained
+`--dataset-name`/`--language` support, its manifest passed `dataset_audit.py
+--hash-files` with **0 errors / 0 warnings**, and it is registered as `fleurs_en`
+(`status: downloaded_test`, `approval_required: false`) in `configs/datasets.yaml`.
 
 ## 4. Protocol
 
@@ -204,10 +211,51 @@ bucket (14.03% WER) but far less than the Whisper-family models. Shobdo-ASR-v3-M
 error rate roughly triples from < 8 s to ≥ 18 s. Whisper-small is uniformly broken on
 Bengali across all buckets. Shobdo Ear degrades steadily with duration.
 
-### 5.3 English and Bengali-English mixed checks
+### 5.3 Real English read speech — FLEURS en_us test (n = 647, 1.77 h)
 
-These are **not** real-world benchmarks: LibriSpeech dummy is 73 utterances from one
-speaker (8 min) and the two TTS sets are synthetic pipeline checks.
+Full FLEURS `en_us` test split (647 utterances, 6,388 s, median 9.48 s, max 29.3 s,
+FEMALE 412 / MALE 235, no speaker ID), downloaded 2026-12-30 with explicit user approval
+and audited with 0 errors / 0 warnings. Read speech only, not noisy/telephone/spontaneous
+audio. Whisper-family engines were run with `language=en`; Bengali-specialised engines
+ignore the language hint.
+
+| Engine | Device | micro WER | macro WER | micro CER | macro CER | exact | empty pred | median ms | p95 ms | median RTF | total proc s | peak RSS | GPU proc peak |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Bangla Zipformer INT8 | CPU | 100.24% | 100.38% | 91.57% | 91.64% | 0.00% | 0.00% | 194.9 | 347.1 | 0.021 | 133.9 | 903 MB | — |
+| Shobdo-ASR-v3-Mobile INT8 | CUDA | 100.85% | 101.28% | 90.88% | 91.08% | 0.00% | 0.00% | 2612.8 | 2696.2 | 0.259 | 1567.4 | 1030 MB | 346 MB |
+| **Whisper-small INT8 (baseline)** | CUDA | **6.83%** | **6.96%** | **2.69%** | **2.70%** | **37.71%** | 0.00% | 547.4 | 734.8 | 0.060 | 366.7 | 1244 MB | 346 MB |
+| Shobdo Ear v1.3 INT8 | CPU | 100.00% | 100.00% | 98.23% | 98.16% | 0.00% | 52.40% | 178.8 | 306.3 | 0.019 | 120.4 | 730 MB | — |
+
+- **Whisper-small is the only usable English engine on real data**: 6.83% micro WER /
+  2.69% micro CER on all 647 FLEURS `en_us` utterances, with 37.71% strict exact matches
+  (244/647), no empty outputs, 547.4 ms median latency, 0.060 median RTF (~17× real
+  time), 366.7 s total for 1.77 h of audio, 1,244 MB peak RSS and 346 MB GPU process peak
+  (load 0.58 s). Per-utterance WER percentiles: median 5.0%, p75 10.8%, p90 17.4%,
+  p95 22.7%, p99 36.4%, max 52.4%. Error counts: 699 substitutions, 101 deletions,
+  180 insertions over 14,342 reference words.
+- **Duration:** Whisper-small stays reasonably stable: micro WER 6.14% (< 8 s, n=220),
+  6.20% (8–12 s, n=285), 8.30% (12–18 s, n=120), 8.60% (≥ 18 s, n=22); exact match falls
+  45.91% → 38.95% → 24.17% → 13.64% and CER is 2.61% / 2.28% / 3.35% / 3.33%.
+- **Error character (qualitative, not a full taxonomy):** many remaining errors are
+  numeral/ordinal formatting (`eleventh` vs `11th`, `km` vs `kilometers`), US-vs-UK
+  spelling (`travellers`/`travelers`, `savannah`/`savanna`), punctuation/case insensitive
+  but proper nouns (`Mitchell Gourley`), occasional hallucinated spans on hard clips
+  (worst 52.4% WER: `Mitchell Gallery`, `Chet's competitor Ulrich Jucklin`), and
+  deletions/insertions of short function words. No inverse text normalisation is applied,
+  so these count as errors. Not directly comparable to published Whisper-small LibriSpeech
+  clean WER numbers because the dataset, normalisation and decoding differ.
+- **Bengali-specialised engines are unusable for English:** Zipformer 100.24% WER,
+  Shobdo-v3 100.85% WER (it outputs English words in Bangla script, e.g. "হাসপাতাল
+  হাসপাতাল ..."), Shobdo Ear 100.00% WER with 52.40% empty outputs. Their English output
+  is transliteration/partial words, not English text.
+- **Added after the initial Phase 5 report:** the earlier smoke results (§5.4) remain
+  valid as pipeline checks; this FLEURS `en_us` test is the real English benchmark.
+
+### 5.4 English (tiny smoke) and Bengali-English mixed checks
+
+LibriSpeech dummy is 73 utterances from one speaker (8 min) and the two TTS sets are
+synthetic pipeline checks; they are kept as smoke/integration checks alongside the real
+FLEURS English benchmark above.
 
 | Dataset / engine | Device | micro WER | micro CER | exact | empty pred | median ms | median RTF | mean conf |
 |---|---|---|---|---|---|---|---|---|
@@ -227,13 +275,13 @@ speaker (8 min) and the two TTS sets are synthetic pipeline checks.
 | Whisper-small INT8 (baseline) | CUDA | 172.36% | 226.48% | 0.00% | 0.00% | 532.3 | 0.287 | 0.592 |
 | Shobdo Ear v1.3 INT8 | CPU | 95.93% | 76.89% | 0.00% | 0.00% | 63.3 | 0.032 | — |
 
-- **English:** Whisper-small is dramatically better (7.83% WER on the real LibriSpeech
-  dummy, 7.30% on Piper TTS; 86.44% exact match on the simple short TTS phrases) and is
-  the only usable English engine tested. The Bengali-specialised engines fail on English:
-  Zipformer and Shobdo Ear produce Bengali-script transliterations/garbage (~100–200%),
-  and Shobdo-ASR-v3-Mobile also outputs Bengali script (105.83% WER on LibriSpeech dummy)
-  with repetition loops on TTS. These numbers cannot be used to claim English accuracy;
-  a real English benchmark is still missing.
+- **English smoke checks:** consistent with FLEURS `en_us` (§5.3), Whisper-small is
+  dramatically better (7.83% WER on the real LibriSpeech dummy, 7.30% on Piper TTS;
+  86.44% exact match on the simple short TTS phrases) and is the only usable English
+  engine tested. The Bengali-specialised engines fail on English: Zipformer and Shobdo
+  Ear produce Bengali-script transliterations/garbage (~100–200%), and Shobdo-ASR-v3-Mobile
+  also outputs Bengali script (105.83% WER on LibriSpeech dummy) with repetition loops on
+  TTS.
 - **Bengali-English mixed:** no engine is good on the synthetic mixed set. Zipformer has
   the lowest WER (80.49%) but still fails on numbers, English tokens and code-switching;
   Shobdo Ear is 95.93%, Shobdo-ASR-v3-Mobile 104.88%, Whisper-small 172.36%. Part of the
@@ -242,7 +290,7 @@ speaker (8 min) and the two TTS sets are synthetic pipeline checks.
   `Bus`). This set only proves the pipeline runs end-to-end; real code-mixed speech is
   pending.
 
-### 5.4 Robustness proxy — FLEURS bn 100-utterance subset, 7 conditions
+### 5.5 Robustness proxy — FLEURS bn 100-utterance subset, 7 conditions
 
 All four engines were evaluated on the **same deterministic 100-utterance subset**
 (`--sample 100 --seed 42`, one shared sample ID list for all 28 engine×condition runs;
@@ -293,7 +341,7 @@ Findings:
   but no claim is made about real S21+ microphone audio until it is collected and tested.
 
 
-### 5.5 Qualitative examples (FLEURS Bengali, clean)
+### 5.6 Qualitative examples (FLEURS Bengali, clean)
 
 Selected from the saved prediction JSONL files (exact/WER computed with
 `backend.asr.text.word_error_rate`):
@@ -318,10 +366,12 @@ sentence is short, but it is inconsistent overall.
 
 ## 6. Known gaps and blockers
 
-- **No real English ASR benchmark yet.** Only the 73-utterance, single-speaker
-  LibriSpeech dummy set (8 min) and synthetic Piper English TTS were evaluated.
-  FLEURS `en_us` test (~290 MB) or LibriSpeech `dev-clean` (~337 MB) require explicit
-  user approval before download; the synthetic TTS WER is not real-world evidence.
+- **English evaluation is clean read speech only.** FLEURS `en_us` test (647 utterances,
+  1.77 h, CC-BY-4.0) is now evaluated for all 4 engines after explicit user approval, but
+  it is read speech at 16 kHz with no speaker ID metadata and no noise/telephone/phone-mic
+  conditions; English robustness, spontaneous English and code-mixed English remain
+  unmeasured. The 73-utterance LibriSpeech dummy and synthetic TTS sets are only smoke
+  checks. No LibriSpeech `dev-clean`/`test-clean` run was made.
 - **No real Bengali-English code-mixed speech.** `synthetic_mixed_tts` is 40 phrases
   from two synthetic Shobdo Voice v2 Pro voices, with Bangla-script references while
   the TTS reads numbers/English words aloud (e.g. `12` spoken as `বারো`, `Bus` written
@@ -404,9 +454,14 @@ Code:
   Bengali-English mixed (Shobdo Voice v2 Pro) TTS pipeline check sets.
 - `ai-research/preprocessing/extract_librispeech_dummy.py` — tiny real-English smoke set
   extraction from parquet to 16 kHz WAV + manifest.
+- `ai-research/preprocessing/build_fleurs_manifest.py` — gained `--dataset-name` and
+  `--language` options (defaults unchanged: `fleurs_bn`/`bn_in`) so the same builder
+  produced `fleurs_en` (647 utterances). `tests/unit/test_preprocessing.py` still passes.
 - `tests/unit/test_asr.py` — 17 tests (13 core: normalisation, WER/CER micro/macro, audio utils,
   noise/telephony/chunking, registry, CTC decoders, cloud guard rails; plus 4 parametrized
   local-engine smoke tests).
+- `tests/unit/test_preprocessing.py` — one new test for the FLEURS manifest builder's
+  `--language` / `--dataset-name` override (suite total 56 tests).
 
 Config/docs:
 - `backend/core/config.py` — ASR settings (`asr_engine`, `asr_language`,
@@ -414,7 +469,8 @@ Config/docs:
 - `.env.example` — ASR env vars with cloud disabled and empty credentials.
 - `pyproject.toml`, `uv.lock` — `faster-whisper`, `sherpa-onnx` additions.
 - `configs/datasets.yaml` — registered `librispeech_dummy`, `synthetic_en_tts`,
-  `synthetic_mixed_tts`; `fleurs_en` candidate flagged approval_required.
+  `synthetic_mixed_tts`; `fleurs_en` updated to `status: downloaded_test`,
+  `approval_required: false` after the approved download.
 - `documentation/phase_5_speech_recognition.md`, `documentation/README.md`, `README.md`,
   `CLAUDE.md`, `backend/README.md`, `ai-research/README.md`,
   `ai-research/preprocessing/README.md`, `tests/README.md`.
@@ -425,6 +481,10 @@ Data disk (outside git):
   + `SOURCES.json`; `/mnt/supervision-ai/models/tts/piper/` (synthetic TTS only).
 - `/mnt/supervision-ai/datasets/speech/{synthetic_en_tts,synthetic_mixed_tts,librispeech_dummy}/`
   (audio + manifests + README).
+- `/mnt/supervision-ai/datasets/speech/fleurs_en/` — FLEURS `en_us` test raw tar + TSV
+  (SHA-256 in `raw/SHA256SUMS`), extracted WAVs in `raw/test/` (647 files, 392 MB), and
+  `manifests/{manifest.jsonl,build_stats.json,audit_report.json,ATTRIBUTION.md}`
+  (0 errors / 0 warnings). Outside git.
 - `/mnt/supervision-ai/experiments/phase5/` — per-engine/dataset/condition prediction
   JSONL, metrics JSON, `phase5_summary.json`, `phase5_summary.md`.
 
@@ -436,7 +496,23 @@ cd /home/noxious/Documents/SuperVisionAI
 # 0) Dependencies (already installed in Phase 5): uv sync
 #    (faster-whisper, sherpa-onnx, ctranslate2 pinned in pyproject/lock)
 
-# 1) Generate tiny English/mixed pipeline-check sets (already on NVMe)
+# 1) FLEURS en_us test (downloaded 2026-12-30 with user approval; already on NVMe)
+mkdir -p /mnt/supervision-ai/datasets/speech/fleurs_en/raw
+curl -sS -L --fail -o /mnt/supervision-ai/datasets/speech/fleurs_en/raw/test.tsv \
+  https://huggingface.co/datasets/google/fleurs/resolve/main/data/en_us/test.tsv
+curl -sS -L --fail -o /mnt/supervision-ai/datasets/speech/fleurs_en/raw/test.tar.gz \
+  https://huggingface.co/datasets/google/fleurs/resolve/main/data/en_us/audio/test.tar.gz
+tar -xzf /mnt/supervision-ai/datasets/speech/fleurs_en/raw/test.tar.gz \
+  -C /mnt/supervision-ai/datasets/speech/fleurs_en/raw
+uv run python ai-research/preprocessing/build_fleurs_manifest.py \
+  --fleurs-dir /mnt/supervision-ai/datasets/speech/fleurs_en \
+  --language en_us --dataset-name fleurs_en
+uv run python ai-research/preprocessing/dataset_audit.py \
+  --manifest /mnt/supervision-ai/datasets/speech/fleurs_en/manifests/manifest.jsonl \
+  --data-root /mnt/supervision-ai/datasets --hash-files \
+  --report /mnt/supervision-ai/datasets/speech/fleurs_en/manifests/audit_report.json
+
+# 2) Generate tiny English/mixed pipeline-check sets (already on NVMe)
 uv run --with piper-tts python ai-research/preprocessing/make_synthetic_speech.py --mode en
 # For mixed TTS, clone upstream github.com/muhib-karim/shobdo at db650b3f first:
 #   git clone https://github.com/muhib-karim/shobdo /path/to/shobdo && git -C /path/to/shobdo checkout db650b3f
@@ -444,34 +520,42 @@ uv run python ai-research/preprocessing/make_synthetic_speech.py --mode mixed \
   --shobdo-repo /path/to/shobdo
 uv run --with pyarrow python ai-research/preprocessing/extract_librispeech_dummy.py
 
-# 2) Clean evaluations: CPU engines on all datasets
+# 3) Clean evaluations: CPU engines on all datasets
 uv run python ai-research/evaluation/run_asr_eval.py \
   --engine bangla_zipformer --engine shobdo_ear \
-  --dataset fleurs_bn --dataset librispeech_dummy \
+  --dataset fleurs_bn --dataset fleurs_en --dataset librispeech_dummy \
   --dataset synthetic_en_tts --dataset synthetic_mixed_tts --device cpu
 
-# 3) Clean evaluations: CTranslate2 engines on GPU (INT8)
+# 4) Clean evaluations: CTranslate2 engines on GPU (INT8)
 #    Long runs: launch detached so an IDE/agent restart cannot kill them, and keep the
 #    log on the data disk. The runner resumes from flushed JSONL rows (never overwrites
 #    rows whose config_signature matches).
 setsid nohup bash -c 'uv run python -u ai-research/evaluation/run_asr_eval.py \
   --engine shobdo_v3_mobile --engine whisper_small \
   --dataset synthetic_en_tts --dataset synthetic_mixed_tts \
-  --dataset librispeech_dummy --dataset fleurs_bn \
+  --dataset librispeech_dummy --dataset fleurs_en --dataset fleurs_bn \
   --device cuda --compute-type int8 >> /mnt/supervision-ai/experiments/phase5/gpu_clean.log 2>&1; \
   echo "EXIT=$?" >> /mnt/supervision-ai/experiments/phase5/gpu_clean.log' >/dev/null 2>&1 < /dev/null &
 
-# 4) Robustness proxy: 100-utterance FLEURS subset, 7 conditions, all 4 engines
+# 4b) FLEURS en follow-up (all 4 engines; CPU engines first, then GPU INT8)
+setsid nohup bash -c 'uv run python -u ai-research/evaluation/run_asr_eval.py \
+  --engine bangla_zipformer --engine shobdo_ear \
+  --engine shobdo_v3_mobile --engine whisper_small \
+  --dataset fleurs_en --device auto --compute-type int8 \
+  >> /mnt/supervision-ai/experiments/phase5/fleurs_en_eval.log 2>&1; \
+  echo "EXIT=$?" >> /mnt/supervision-ai/experiments/phase5/fleurs_en_eval.log' >/dev/null 2>&1 < /dev/null &
+
+# 5) Robustness proxy: 100-utterance FLEURS subset, 7 conditions, all 4 engines
 uv run python ai-research/evaluation/run_asr_eval.py \
   --engine bangla_zipformer --engine shobdo_ear \
   --engine shobdo_v3_mobile --engine whisper_small \
   --dataset fleurs_bn --sample 100 --seed 42 --tag rob100 \
   --conditions clean,noise_20db,noise_10db,noise_5db,noise_0db,telephony,low_volume
 
-# 5) Aggregate
+# 6) Aggregate
 uv run python ai-research/evaluation/analyze_phase5_results.py
 
-# 6) Verification
+# 7) Verification
 uv run pytest -q
 uv run python scripts/health_check.py
 uv run ruff check .
@@ -479,30 +563,35 @@ uv run ruff check .
 
 ## 9.1 Verification record (2026-12-30)
 
-- **Clean prediction files (16 = 4 engines × 4 datasets):** every file has exactly the
-  expected rows (`fleurs_bn` 920, `synthetic_en_tts` 59, `synthetic_mixed_tts` 40,
-  `librispeech_dummy` 73 = 4,368 rows), all sample IDs unique and equal to the sorted
-  manifest selection, 0 malformed JSON lines, and a single `config_signature` per file.
-  `gpu_clean.log` ends with `EXIT=0`; `shobdo_v3_mobile/fleurs_bn` and
-  `whisper_small/fleurs_bn` were resumed from flushed JSONL rows after machine/IDE
-  restarts and verified as contiguous sorted prefixes (no duplicates, no lost rows).
+- **Clean prediction files (20 = 4 engines × 5 datasets):** every file has exactly the
+  expected rows (`fleurs_bn` 920, `fleurs_en` 647, `synthetic_en_tts` 59,
+  `synthetic_mixed_tts` 40, `librispeech_dummy` 73 = 6,956 rows), all sample IDs unique
+  and equal to the sorted manifest selection, 0 malformed JSON lines, and a single
+  `config_signature` per file. `gpu_clean.log` and `fleurs_en_eval.log` end with
+  `EXIT=0`; `shobdo_v3_mobile/fleurs_bn` and `whisper_small/fleurs_bn` were resumed from
+  flushed JSONL rows after machine/IDE restarts and verified as contiguous sorted
+  prefixes (no duplicates, no lost rows). The FLEURS `en_us` manifest passed
+  `dataset_audit.py --hash-files` with 0 errors / 0 warnings and its 4 prediction files
+  each have 647 unique rows matching the manifest order, `language == "en"`.
 - **Robustness files (28 = 4 engines × 7 conditions):** every file has 100 rows, 100
   unique sample IDs, the exact same deterministic 100-ID selection across all engines
   and conditions, 0 malformed JSON lines, one `config_signature`, `tag == "rob100"`,
   `requested_sample == 100`; `robustness_rob100.log` ends with `EXIT=0`. Total saved
-  predictions across clean + robustness: **7,168 rows** (4,368 + 2,800); 44 metric JSON
-  files in total.
-- **Tests:** `uv run pytest -q` → **55 passed in 10.09 s** (includes the 4 parametrized
+  predictions across clean + robustness: **9,756 rows** (6,956 + 2,800); 48 metric JSON
+  files in total (20 clean + 28 robustness).
+- **Tests:** `uv run pytest -q` → **56 passed in 11.99 s** (includes the 4 parametrized
   local-engine smoke tests on CPU; no GPU needed).
 - **Lint:** `uv run ruff check .` → All checks passed; explicit ruff run on the four
   new research scripts (`run_asr_eval.py`, `analyze_phase5_results.py`,
   `make_synthetic_speech.py`, `extract_librispeech_dummy.py`) → All checks passed.
 - **Health check:** `uv run python scripts/health_check.py` → **ALL CHECKS PASSED**
-  (Python 3.12.16, `/mnt/supervision-ai` 99.1 GiB free, PyTorch 2.14.1+cu126, CUDA
+  (Python 3.12.16, `/mnt/supervision-ai` 98.5 GiB free, PyTorch 2.14.1+cu126, CUDA
   available on GTX 1050 Ti `sm_61`, GPU tensor test sums match CPU).
-- **Notebook:** `ai-research/notebooks/phase5_asr_eval.ipynb` executed via
+- **Notebook:** `ai-research/notebooks/phase5_asr_eval.ipynb` rebuilt and executed via
   `uv run --with nbconvert --with ipykernel jupyter nbconvert --to notebook --execute
-  --inplace ...` → 13 cells, 6 code cells with execution counts 1–6, **0 errors**.
+  --inplace ...` after adding FLEURS `en_us` → 15 cells, 7 code cells with execution
+  counts 1–7, **0 errors** (includes the FLEURS `en_us` table and the updated findings
+  section).
 - **No cloud calls:** no network request to Google/Azure speech was made; cloud ASR is
   disabled by default and not imported by the evaluation runner.
 - **Process note:** long GPU jobs were launched detached with logs on the NVMe disk.
@@ -521,17 +610,18 @@ uv run ruff check .
   accurate Shobdo Ear, uses ~487 MB RSS and **no GPU**, and is the most robust to noise,
   telephony band-limiting and low volume. It leaves the 4 GiB GPU free for vision/OCR
   and for English Whisper when needed.
-- **English:** use `whisper_small` (GPU INT8, lazy-loaded) for English speech; it is the
-  only engine that handled the English smoke checks (7.83% WER on LibriSpeech dummy).
-  Do not use the Bengali-specialised engines for English.
+- **English:** use `whisper_small` (GPU INT8, lazy-loaded) for English speech with
+  `language=en`; on FLEURS `en_us` it reached 6.83% WER / 2.69% CER / 37.71% exact at
+  547 ms median (0.060 RTF) and 346 MB GPU, the only engine that produced real English
+  (the others scored ~100% WER). Do not use the Bengali-specialised engines for English.
 - **Fallbacks / not primary:** `shobdo_v3_mobile` can serve as a Bangla/Banglish fallback
   when Bangla-script English output is wanted, but on this hardware/data it is slower and
   much less accurate (37.27% WER). `shobdo_ear` is only suitable as a very fast rough
   draft or a future streaming component if an n-gram LM and noise handling are added.
-- **Data still needed before claiming broad accuracy:** an approved real English benchmark
-  (FLEURS `en_us` test ~290 MB or LibriSpeech `dev-clean` ~337 MB), real Bengali-English
-  code-mixed speech recordings, and real Galaxy S21+ microphone/room/codec captures.
-  Cloud ASR keys can be added later under the existing opt-in guard rails when approved.
+- **Data still needed before claiming broad accuracy:** real Bengali-English code-mixed
+  speech recordings, real Galaxy S21+ microphone/room/codec captures, and English
+  robustness/noise evaluation (FLEURS `en_us` clean read speech is now done). Cloud ASR
+  keys can be added later under the existing opt-in guard rails when approved.
 - **Next phase:** **Phase 6 — Text-to-Speech (Bengali/English)** as listed in the roadmap:
   local TTS engine(s), Bengali/English clarity checks, latency, interruption/barge-in
   handling and resource footprint on this PC (CPU-preferred so the GPU stays available).

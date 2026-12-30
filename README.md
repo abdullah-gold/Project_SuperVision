@@ -34,17 +34,19 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   adapters added but disabled and never called (no keys). Real English benchmark and
   real phone captures still pending (see `documentation/phase_4_ocr.md`)
 - **Phase 5 — Speech recognition:** local ASR baselines evaluated on all 920 FLEURS
-  Bengali test utterances (3.43 h), a tiny real-English LibriSpeech dummy set (73 utts),
+  Bengali test utterances (3.43 h) and all 647 FLEURS English test utterances (1.77 h,
+  downloaded with user approval), plus a tiny LibriSpeech dummy smoke set (73 utts),
   synthetic English/mixed TTS checks, and a 7-condition robustness proxy on the same
-  100 FLEURS utterances. Bangla Zipformer INT8 (CPU) is best on Bengali — 7.41% micro
-  WER / 1.95% micro CER / 44.89% exact, 250.8 ms median, ~0.02 RTF, no GPU, and most
-  robust to noise/telephony/low volume (7.69% → 29.62% WER at 0 dB noise). Shobdo-ASR-v3-Mobile
-  (GPU INT8) 37.27% WER / 23.54% CER; Shobdo Ear (CPU, no LM) 70.72% WER / 46.50% CER;
-  generic Whisper-small fails on forced Bengali (120.11% WER) but is best on English
-  smoke checks (7.83% WER on LibriSpeech dummy, 7.30% on Piper TTS). Guarded cloud ASR
-  adapters are added but disabled and never called. Real English benchmark, real
-  code-mixed speech and real phone-microphone audio remain pending (see
-  `documentation/phase_5_speech_recognition.md`)
+  100 FLEURS Bengali utterances. Bangla Zipformer INT8 (CPU) is best on Bengali — 7.41%
+  micro WER / 1.95% micro CER / 44.89% exact, 250.8 ms median, ~0.02 RTF, no GPU, and
+  most robust to noise/telephony/low volume (7.69% → 29.62% WER at 0 dB noise).
+  Shobdo-ASR-v3-Mobile (GPU INT8) 37.27% WER / 23.54% CER; Shobdo Ear (CPU, no LM)
+  70.72% WER / 46.50% CER; generic Whisper-small fails on forced Bengali (120.11% WER)
+  but is the only usable English engine — **6.83% micro WER / 2.69% micro CER / 37.71%
+  exact** on FLEURS en_us at 547 ms median, 0.060 RTF, 346 MB GPU (7.83% WER on
+  LibriSpeech dummy, 7.30% on Piper TTS). Guarded cloud ASR adapters are added but
+  disabled and never called. Real code-mixed speech, English robustness and real
+  phone-microphone audio remain pending (see `documentation/phase_5_speech_recognition.md`)
 - **Next:** Phase 6 — Text-to-speech (Bengali/English, clarity, latency, interruption)
 
 ## Hardware constraints (verified)

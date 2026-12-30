@@ -11,7 +11,7 @@ files touched, commands run, actual measured results, limitations, and next step
 | `phase_2_dataset_engineering.md` | 2 — Dataset engineering | complete for approved Tier 1 data |
 | `phase_3_computer_vision.md` | 3 — Computer vision | evaluation/tracking/fine-tune pipeline complete; obstacle/key fine-tune blocked on train split |
 | `phase_4_ocr.md` | 4 — OCR (Bengali + English) | local baseline evaluated on real BanglaWild + synthetic checks; cloud adapters prepared, no live calls; real English benchmark pending |
-| `phase_5_speech_recognition.md` | 5 — Speech recognition (Bengali + English + mixed) | local ASR baselines evaluated on full FLEURS bn test + tiny English/mixed checks + robustness subset; cloud ASR adapters prepared, no live calls; real English benchmark, real code-mixed speech and phone-mic audio pending |
+| `phase_5_speech_recognition.md` | 5 — Speech recognition (Bengali + English + mixed) | local ASR baselines evaluated on full FLEURS bn test + full FLEURS en test (user-approved download) + smoke/mixed checks + Bengali robustness subset; cloud ASR adapters prepared, no live calls; real code-mixed speech, English robustness and phone-mic audio pending |
 
 Related machine-readable/config docs:
 

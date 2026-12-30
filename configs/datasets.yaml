@@ -212,14 +212,16 @@ datasets:
     tasks: [asr]
     url: https://huggingface.co/datasets/google/fleurs
     license: CC-BY-4.0
-    scale: en_us test split 647 utterances, ~2.4 hours, 16 kHz mono WAV (test tar ~290 MB)
+    scale: en_us test split 647 utterances, 1.77 hours, 16 kHz mono WAV (float; test tar ~277 MiB / ~290 MB)
     priority: medium
-    status: not_downloaded
-    approval_required: true
+    status: downloaded_test
+    approval_required: false
     notes: >
-      Real English read-speech benchmark candidate for a later Phase 5 follow-up; ~290 MB
-      test split download requires user approval. Only the tiny librispeech_dummy smoke set
-      and synthetic English TTS were used in Phase 5.
+      Evaluation only (split=test). Downloaded 2026-12-30 with explicit user approval
+      (`namaw`) after the initial Phase 5 local runs. Standardised transcription
+      NFC-normalised; FEMALE 412 / MALE 235; no speaker ID in TSV. Manifest audited with
+      0 errors / 0 warnings (`speech/fleurs_en/manifests/`). Real English read-speech
+      benchmark for Phase 5 follow-up; still clean read speech, not noisy/phone audio.
 
   - name: librispeech_dummy
     category: speech

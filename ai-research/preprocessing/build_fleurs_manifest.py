@@ -50,6 +50,7 @@ def build_fleurs_manifest(
     out_manifest: Path,
     split: str = "test",
     language: str = "bn_in",
+    dataset_name: str = DATASET_NAME,
     compute_sha256: bool = True,
 ) -> dict:
     tsv_path = fleurs_dir / "raw" / f"{split}.tsv"
@@ -95,11 +96,11 @@ def build_fleurs_manifest(
             declared_samples = None
         rel_path = wav_path.resolve().relative_to(data_root.resolve()).as_posix()
         record = {
-            "sample_id": f"{DATASET_NAME}:{language}:{split}:{Path(filename).stem}",
-            "dataset": DATASET_NAME,
+            "sample_id": f"{dataset_name}:{language}:{split}:{Path(filename).stem}",
+            "dataset": dataset_name,
             "task": "asr",
             "split": split,
-            "source_group": f"{DATASET_NAME}:{language}:{split}:{Path(filename).stem}",
+            "source_group": f"{dataset_name}:{language}:{split}:{Path(filename).stem}",
             "path": rel_path,
             "license": "CC-BY-4.0",
             "text": unicodedata.normalize("NFC", text.strip()),
@@ -162,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data-root", type=Path, default=DEFAULT_DATA_ROOT)
     parser.add_argument("--split", default="test")
     parser.add_argument("--language", default="bn_in")
+    parser.add_argument("--dataset-name", default=DATASET_NAME)
     args = parser.parse_args(argv)
 
     stats = build_fleurs_manifest(
@@ -170,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
         out_manifest=args.fleurs_dir / "manifests" / "manifest.jsonl",
         split=args.split,
         language=args.language,
+        dataset_name=args.dataset_name,
     )
     manifests_dir = args.fleurs_dir / "manifests"
     manifests_dir.mkdir(parents=True, exist_ok=True)
