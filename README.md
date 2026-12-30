@@ -91,7 +91,22 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   1/2 strict. Memory/visual replies are deterministic grounded templates. No
   REST/WebSocket API or phone integration yet (see
   `documentation/phase_8_personal_ai_brain.md`)
-- **Next:** Phase 9 — Backend server (REST + WebSocket, auth, queues, monitoring)
+- **Phase 9 — Backend server:** FastAPI app factory with lazy service registry and a
+  bounded in-memory worker queue (1 worker default). REST `/api/v1` routes for status/
+  monitor, brain info, chat, visual-memory CRUD/search, OCR/ASR/TTS job submission and
+  job list/get/cancel; WebSocket `/ws/chat` with hello/ping/pong/status/heartbeat/chat
+  replies and structured errors. Static API token auth (`Authorization: Bearer` or
+  `X-API-Token`; WS also `?token=`), loopback-only no-token dev mode, public `/health`,
+  upload/body limits, per-IP rate limiting, query-token log redaction, explicit memory-
+  mutation confirmations, and monitoring without importing torch. Live evaluation with
+  real local EasyOCR/Bangla Zipformer/Shobdo Voice/CLIP/Ollama: **93/93 API cases
+  passed** (independent analyzer 0 errors/warnings), 257 tests passed overall, baseline
+  lazy loading verified, real OCR CER 0.0 on both samples, ASR WER 4.88%/1.29% CER
+  (34.56 s clip), valid 5.739 s TTS WAV, memory save/search/delete/wipe verified;
+  local 0.8B Bengali general-chat answer was factually wrong (reported honestly), and
+  jobs are in-memory only with no Android/LAN/TLS integration yet (see
+  `documentation/phase_9_backend_server.md`)
+- **Next:** Phase 10 — Database and storage (schema, migrations, backup, retention)
 
 ## Hardware constraints (verified)
 
@@ -158,8 +173,10 @@ uv run pytest
 ./scripts/run_server.sh
 # or: uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
-# 4. Check
+# 4. Check public health (protected /api/v1/* and /ws/chat require
+#    SUPERVISION_API_TOKEN when set, or loopback when token is empty)
 curl http://127.0.0.1:8000/health
+curl -H "Authorization: Bearer $SUPERVISION_API_TOKEN" http://127.0.0.1:8000/api/v1/status
 ```
 
 ## Storage
@@ -191,4 +208,7 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 - `documentation/phase_8_personal_ai_brain.md` — local LLM adapter, context manager,
   deterministic decision engine, whitelisted tool router, grounded memory/visual
   replies, real `qwen3.5:0.8b` evaluation results and honest model limitations, gaps
+- `documentation/phase_9_backend_server.md` — FastAPI REST/WebSocket API, auth/rate
+  limits/upload guards, bounded in-memory job queue, monitoring, live local-model
+  evaluation results, verification record and limitations
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

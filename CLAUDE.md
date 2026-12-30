@@ -108,7 +108,16 @@ authenticated, with connection monitoring/reconnection.
   8/8 by script but weak Bengali content; multi-turn context included 2/2, strict reply
   recall 1/2. Memory/visual replies are deterministic grounded templates. No REST/API
   or phone integration yet (`documentation/phase_8_personal_ai_brain.md`)
-- Next: Phase 9 — Backend server (REST + WebSocket, auth, queues, monitoring)
+- Phase 9 — Backend server: **done for the local FastAPI server + live real-model
+  evaluation** (`backend/api/`, `schemas/`, `security/`, `services/`; lazy
+  `ServiceRegistry`; bounded in-memory `JobQueue`; static-token/loopback auth;
+  `/api/v1/*` REST + `/ws/chat`; upload/body/rate-limit guards; monitoring). Live run:
+  93/93 API cases passed, 257 tests passed, real EasyOCR/Bangla Zipformer/Shobdo Voice/
+  CLIP/Ollama exercised, baseline lazy loading, queue overflow/cancel, WS protocol,
+  secret/log redaction and real-user-store unchanged verified; 0.8B Bengali general
+  chat answer was factually wrong (honest limit). Jobs are in-memory only; no Android
+  client, persistent DB or LAN/TLS hardening yet (`documentation/phase_9_backend_server.md`)
+- Next: Phase 10 — Database and storage (schema, migrations, backup, retention)
 
 ## Development workflow
 
@@ -143,7 +152,7 @@ curl http://127.0.0.1:8000/health
 6. Text-to-speech: Bengali/English, clarity, latency, interruption — done for local engines on synthetic prompt coverage
 7. Visual memory: save/search/delete observations, embeddings — done for local library + COCO retrieval proxy (Bengali text query limitation)
 8. Personal AI brain: LLM, context manager, decision engine, tool router — done for local Python library (lexicon-first Bengali; deterministic grounded replies; 0.8B chat limits measured)
-9. Backend server: REST + WebSocket, auth, queues, monitoring
+9. Backend server: REST + WebSocket, auth, queues, monitoring — done (in-memory jobs; LAN/TLS hardening in Phase 14)
 10. Database and storage: schema, migrations, backup, retention
 11. Android client: Kotlin, Compose, CameraX, audio
 12. System integration

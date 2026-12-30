@@ -37,10 +37,23 @@ class Settings(BaseSettings):
 
     max_upload_mb: int = 20
 
+    # Backend server (Phase 9): single inference worker by default so heavy models
+    # never run concurrently on the 4 GiB GPU / 15 GiB RAM machine.
+    queue_workers: int = 1
+    queue_max_pending: int = 16
+    request_timeout_s: float = 180.0
+    job_retention_s: float = 3600.0
+    ws_heartbeat_s: float = 20.0
+    ws_max_message_bytes: int = 16384
+    monitor_gpu_enabled: bool = True
+    gpu_monitor_cache_s: float = 2.0
+    rate_limit_per_minute: int = 120
+
     # OCR (Phase 4): local-first defaults. Cloud OCR is opt-in only.
     ocr_engine: str = "easyocr"
     ocr_language: str = "bn+en"
     ocr_max_side: int = 1280
+    ocr_gpu: bool = False
     ocr_cloud_enabled: bool = False
     google_cloud_vision_api_key: str = ""
     azure_vision_endpoint: str = ""
@@ -49,6 +62,7 @@ class Settings(BaseSettings):
     # ASR (Phase 5): local-first defaults. Cloud ASR is opt-in only.
     asr_engine: str = "bangla_zipformer"
     asr_language: str = "bn"
+    asr_max_audio_s: float = 60.0
     asr_cloud_enabled: bool = False
     google_cloud_speech_api_key: str = ""
     azure_speech_region: str = ""

@@ -315,7 +315,7 @@ class Brain:
         threshold = data.get("match_threshold")
         note = str(data.get("note") or SIMILARITY_NOT_PROBABILITY)
         query_note = (
-            " (বাংলা প্রশ্ন স্থানীয় LLM দিয়ে অনুবাদ করা হয়েছে: "
+            " (বাংলা প্রশ্ন স্থানীয়ভাবে অনুবাদ করা হয়েছে: "
             f"{query_used})"
             if bn and translated
             else ""

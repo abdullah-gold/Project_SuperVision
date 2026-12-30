@@ -68,3 +68,6 @@ filterwarnings = [
 line-length = 100
 target-version = "py312"
 extend-exclude = ["ai-research", "android-app", "models", "storage", "datasets"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/api/*.py" = ["B008"]
