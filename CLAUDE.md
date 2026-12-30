@@ -85,7 +85,18 @@ authenticated, with connection monitoring/reconnection.
   112 script errors. Guarded cloud TTS adapters added but disabled/not called; no
   naturalness/MOS or real phone playback test yet; mixed round-trip is confounded by
   Phase 5 ASR code-mixing limits (`documentation/phase_6_text_to_speech.md`)
-- Next: Phase 7 — Visual memory (save/search/delete observations, embeddings)
+- Phase 7 — Visual memory: **done for the local library + existing-local COCO val2017
+  retrieval proxy** (`backend/visual_memory/`: SQLite + image files + normalized 512-d
+  CLIP ViT-B/32 on CPU; explicit save with timestamp + confidence, text/image search
+  with filters, delete/prune/delete-all, structural uncertainty note/flags). 300 saved
+  observations, 100 held-out image queries (hit@1 89.0%, hit@5 97.0%, mAP@10 0.868),
+  79 English class-name text queries (hit@1 69.6%, hit@5 87.3%, mAP 0.508), 20/20
+  self-retrieval at cosine 1.0, save median 73.4 ms, image embed 66.0 ms, text search
+  59.6 ms (CPU, 0 MB GPU); persistence/delete/prune verified. **Bengali text queries are
+  not supported with CLIP ViT-B/32** (mAP 0.0963 vs 0.4955 paired English) and default
+  threshold 0.20 flags none of 5 out-of-scope probes (0.25 flags 3/5). No REST/API or
+  phone integration yet; real user store untouched (`documentation/phase_7_visual_memory.md`)
+- Next: Phase 8 — Personal AI brain (local LLM, context manager, decision engine, tool router)
 
 ## Development workflow
 
@@ -118,7 +129,7 @@ curl http://127.0.0.1:8000/health
 4. OCR: Bengali + English comparison and evaluation — done for local engines on available data
 5. Speech recognition: Bengali/English/mixed, WER, latency — done
 6. Text-to-speech: Bengali/English, clarity, latency, interruption — done for local engines on synthetic prompt coverage
-7. Visual memory: save/search/delete observations, embeddings
+7. Visual memory: save/search/delete observations, embeddings — done for local library + COCO retrieval proxy (Bengali text query limitation)
 8. Personal AI brain: LLM, context manager, decision engine, tool router
 9. Backend server: REST + WebSocket, auth, queues, monitoring
 10. Database and storage: schema, migrations, backup, retention

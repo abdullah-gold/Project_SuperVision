@@ -61,7 +61,23 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   Guarded cloud TTS adapters are added but disabled and never called. No naturalness/
   MOS listening test or real phone playback test yet (see
   `documentation/phase_6_text_to_speech.md`)
-- **Next:** Phase 7 — Visual memory (save/search/delete observations, embeddings)
+- **Phase 7 — Visual memory:** local user-controlled observation store
+  (`backend/visual_memory/`: SQLite + image files + normalized 512-d CLIP ViT-B/32
+  embeddings on CPU) with explicit save (timestamp + confidence), text/image search
+  with metadata filters, delete/prune/delete-all, persistence and structural
+  uncertainty notes/flags. Evaluated on an existing-local COCO val2017 retrieval proxy
+  (300 saved observations, 100 held-out image queries, 79 English class-name text
+  queries, 10 Bengali probes, 5 out-of-scope probes; evaluation store separate from the
+  real user store): image hit@1 89.0% / hit@5 97.0% / mAP@10 0.868; English text hit@1
+  69.6% / hit@5 87.3% / mAP 0.508; self-retrieval 20/20 at cosine 1.0; save median
+  73.4 ms, image embed 66.0 ms, text search 59.6 ms (CPU), 0 MB GPU. **Native Bengali
+  text queries are not supported yet** (mAP 0.096 vs paired English 0.496 —
+  CLIP's text encoder is English-only); default threshold 0.20 flags none of 5
+  out-of-scope probes (0.25 flags 3/5). Delete/file removal/persistence verified. No
+  REST/WebSocket endpoint or phone integration yet (see
+  `documentation/phase_7_visual_memory.md`)
+- **Next:** Phase 8 — Personal AI brain (local LLM, context manager, decision engine,
+  tool router)
 
 ## Hardware constraints (verified)
 
@@ -155,4 +171,7 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 - `documentation/phase_6_text_to_speech.md` — Bengali/English/mixed local TTS engine
   comparison (latency/RTF/RSS, audio sanity, streaming/barge-in, ASR round-trip proxy),
   cloud TTS adapter guard rails, gaps
+- `documentation/phase_7_visual_memory.md` — local visual-memory store/search/delete
+  behavior, CLIP ViT-B/32 retrieval proxy, Bengali text-query limitation, uncertainty
+  threshold sweep, gaps
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

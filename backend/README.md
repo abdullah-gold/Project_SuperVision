@@ -17,7 +17,7 @@ implemented (Phase 1); the remaining packages are placeholders for the phases no
 | `decision_engine/` | Deterministic alert/response logic over model outputs | 8 |
 | `tool_router/` | Whitelisted structured tools only (no unrestricted shell) | 8 |
 | `context_manager/` | Conversation/session context and prompt assembly | 8 |
-| `visual_memory/` | Selected-observation save/search/delete with timestamps + confidence | 7 |
+| `visual_memory/` | Local user-controlled observation store: SQLite + image files + CLIP ViT-B/32 (CPU) embeddings; save/search/delete/prune with timestamps, confidence and uncertainty notes/flags | 7 |
 | `database/` | Persistence, migrations, retention/backup helpers | 10 |
 
 Rules of thumb: keep inference out of request handlers (use queues/workers), lazy-load
@@ -34,3 +34,11 @@ TTS is local-first and CPU-first: `tts/` defaults to `shobdo_voice` (ONNX INT8,
 + `InterruptibleStream` support chunked streaming and cooperative barge-in
 cancellation (an in-flight neural synthesis call is not preempted). TTS is currently a
 library package only — no REST/WebSocket routes yet.
+Visual memory (`visual_memory/`) is local-only and explicitly user-controlled: only
+saved observations are stored under `<data_dir>/storage/visual_memory`, embeddings use
+local CLIP ViT-B/32 weights under `<data_dir>/models/embeddings/clip` (no runtime
+download, no cloud calls). CLIP ViT-B/32's text encoder is English-only; Bengali text
+queries are not supported yet (translate locally or use a multilingual embedder later).
+Every search returns timestamp/confidence per match plus an uncertainty note/flag;
+threshold 0.20 is permissive (0.25 flags more out-of-scope queries at some cost on valid
+queries). No REST/WebSocket routes or Android integration yet.

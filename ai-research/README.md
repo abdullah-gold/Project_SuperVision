@@ -8,10 +8,10 @@ lives here in git; large data and weights stay on the NVMe disk under
 |---|---|
 | `preprocessing/` | Manifest schema, hashing, audits, dataset builders/fetchers (see its README) |
 | `training/` | Fine-tuning scripts and training configs (Phase 3+: `finetune_yolo_coco128.py`) |
-| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4); `run_asr_eval.py` + `analyze_phase5_results.py` (Phase 5); `run_tts_eval.py` + `run_tts_roundtrip.py` + `analyze_phase6_results.py` (Phase 6) |
+| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4); `run_asr_eval.py` + `analyze_phase5_results.py` (Phase 5); `run_tts_eval.py` + `run_tts_roundtrip.py` + `analyze_phase6_results.py` (Phase 6); `run_visual_memory_eval.py` + `analyze_phase7_results.py` (Phase 7) |
 | `tracking/` | ByteTrack wrapper, IoU/centroid baselines, CLEAR-MOT metrics, `AlertGate` (Phase 3) |
 | `experiments/` | Run logs and notes for individual experiments (not bulk checkpoints) |
-| `notebooks/` | Exploratory notebooks only; reproducible code moves into scripts (`phase3_computer_vision_eval.ipynb`, `phase4_ocr_eval.ipynb`, `phase5_asr_eval.ipynb`, `phase6_tts_eval.ipynb`) |
+| `notebooks/` | Exploratory notebooks only; reproducible code moves into scripts (`phase3_computer_vision_eval.ipynb`, `phase4_ocr_eval.ipynb`, `phase5_asr_eval.ipynb`, `phase6_tts_eval.ipynb`, `phase7_visual_memory_eval.ipynb`) |
 | `datasets/` | Symlink to `/mnt/supervision-ai/datasets` (git-ignored) |
 
 Rules:
@@ -25,4 +25,8 @@ Rules:
   the synthetic TTS sets are pipeline checks, not real-world evidence. Phase 6 TTS
   evaluations use the repo seed-phrase prompt files (63 bn / 59 en / 40 mix) and save
   synthesized WAVs under `/mnt/supervision-ai/experiments/phase6/`; MMS-TTS weights are
-  CC-BY-NC-4.0 and round-trip WER is only an intelligibility proxy, not MOS.
+  CC-BY-NC-4.0 and round-trip WER is only an intelligibility proxy, not MOS. Phase 7
+  visual-memory evaluation reuses existing COCO val2017 images (no download) in an
+  evaluation-only store under `/mnt/supervision-ai/experiments/phase7/` (never the real
+  user store); relevance is a COCO class-membership/overlap proxy, and CLIP ViT-B/32
+  Bengali text search is measured as unsupported (English-only text encoder).

@@ -63,6 +63,11 @@ class Settings(BaseSettings):
     azure_tts_region: str = ""
     azure_tts_key: str = ""
 
+    # Visual memory (Phase 7): local CLIP embeddings, no cloud calls.
+    visual_memory_embedding_model: str = "ViT-B/32"
+    visual_memory_embedding_device: str = "cpu"
+    visual_memory_match_threshold: float = 0.20
+
     @property
     def models_dir(self) -> Path:
         return self.data_dir / "models"
@@ -80,12 +85,20 @@ class Settings(BaseSettings):
         return self.models_dir / "tts"
 
     @property
+    def embedding_models_dir(self) -> Path:
+        return self.models_dir / "embeddings"
+
+    @property
     def datasets_dir(self) -> Path:
         return self.data_dir / "datasets"
 
     @property
     def storage_dir(self) -> Path:
         return self.data_dir / "storage"
+
+    @property
+    def visual_memory_dir(self) -> Path:
+        return self.storage_dir / "visual_memory"
 
     @property
     def logs_dir(self) -> Path:
