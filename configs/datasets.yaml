@@ -1,4 +1,4 @@
-# Super Vision AI — Dataset Registry (Phase 2; updated in Phase 3)
+# Super Vision AI — Dataset Registry (Phase 2; updated through Phase 5)
 # Status reflects 2026-12-30. Some approved eval subsets/smoke-train data are downloaded;
 # see per-entry `status`. Use status values, not this header, for what is on disk.
 # Licenses were taken from public dataset pages/papers and MUST be re-verified
@@ -204,7 +204,64 @@ datasets:
     notes: >
       Evaluation only (split=test). Standardised transcription NFC-normalised. The
       bn_in TSV gender column is MALE for all 920 rows (dataset metadata quirk); no
-      speaker ID is provided. Raw tar kept and extracted under raw/test/.
+      speaker ID is provided. Raw tar kept and extracted under raw/test/. Primary
+      Phase 5 Bengali ASR evaluation set (read speech; not noisy/telephone audio).
+
+  - name: fleurs_en
+    category: speech
+    tasks: [asr]
+    url: https://huggingface.co/datasets/google/fleurs
+    license: CC-BY-4.0
+    scale: en_us test split 647 utterances, ~2.4 hours, 16 kHz mono WAV (test tar ~290 MB)
+    priority: medium
+    status: not_downloaded
+    approval_required: true
+    notes: >
+      Real English read-speech benchmark candidate for a later Phase 5 follow-up; ~290 MB
+      test split download requires user approval. Only the tiny librispeech_dummy smoke set
+      and synthetic English TTS were used in Phase 5.
+
+  - name: librispeech_dummy
+    category: speech
+    tasks: [asr]
+    url: https://huggingface.co/datasets/hf-internal-testing/librispeech_asr_dummy
+    license: LibriSpeech CC-BY-4.0 (dummy dataset card has no explicit license; smoke only)
+    scale: 73 validation utterances, 1 speaker (1272), 8.0 min, 9.2 MB parquet
+    priority: low
+    status: downloaded_test
+    approval_required: false
+    notes: >
+      Tiny real-English LibriSpeech dev-clean subset extracted to 16 kHz WAV for a Phase 5
+      English sanity check only (mapped to split=test in manifest). NOT an English benchmark.
+
+  - name: synthetic_en_tts
+    category: speech
+    tasks: [asr]
+    url: local (Piper TTS en_US-lessac-medium, rhasspy/piper-voices)
+    license: synthetic (locally generated; Piper MIT, voice model card in /mnt/supervision-ai/models/tts/piper)
+    scale: 59 utterances, 65 s, 1 synthetic voice, 16 kHz mono WAV
+    priority: low
+    status: generated_test
+    approval_required: false
+    notes: >
+      Phase 5 English ASR pipeline check generated from data/en_seed_phrases.txt with
+      ai-research/preprocessing/make_synthetic_speech.py --mode en. Synthetic TTS, not
+      natural speech; never cite as real-world accuracy.
+
+  - name: synthetic_mixed_tts
+    category: speech
+    tasks: [asr]
+    url: local (Shobdo Voice v2 Pro TTS, github.com/muhib-karim/shobdo db650b3f)
+    license: synthetic (locally generated; Shobdo Voice v2 Apache-2.0)
+    scale: 40 utterances, 82 s, 2 synthetic voices (bd_female/bd_male), 16 kHz mono WAV
+    priority: low
+    status: generated_test
+    approval_required: false
+    notes: >
+      Phase 5 Bengali-English mixed ASR pipeline check generated from
+      data/mix_seed_phrases.txt with make_synthetic_speech.py --mode mixed. Synthetic
+      code-mixed TTS, not natural speech; TTS number/symbol reading can differ from the
+      written phrase.
 
   - name: common_voice_bn
     category: speech

@@ -33,7 +33,19 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   full scenes (180.48% CER) though strong on clean synthetic lines. Guarded cloud OCR
   adapters added but disabled and never called (no keys). Real English benchmark and
   real phone captures still pending (see `documentation/phase_4_ocr.md`)
-- **Next:** Phase 5 — Speech recognition (Bengali/English/mixed ASR, WER, latency)
+- **Phase 5 — Speech recognition:** local ASR baselines evaluated on all 920 FLEURS
+  Bengali test utterances (3.43 h), a tiny real-English LibriSpeech dummy set (73 utts),
+  synthetic English/mixed TTS checks, and a 7-condition robustness proxy on the same
+  100 FLEURS utterances. Bangla Zipformer INT8 (CPU) is best on Bengali — 7.41% micro
+  WER / 1.95% micro CER / 44.89% exact, 250.8 ms median, ~0.02 RTF, no GPU, and most
+  robust to noise/telephony/low volume (7.69% → 29.62% WER at 0 dB noise). Shobdo-ASR-v3-Mobile
+  (GPU INT8) 37.27% WER / 23.54% CER; Shobdo Ear (CPU, no LM) 70.72% WER / 46.50% CER;
+  generic Whisper-small fails on forced Bengali (120.11% WER) but is best on English
+  smoke checks (7.83% WER on LibriSpeech dummy, 7.30% on Piper TTS). Guarded cloud ASR
+  adapters are added but disabled and never called. Real English benchmark, real
+  code-mixed speech and real phone-microphone audio remain pending (see
+  `documentation/phase_5_speech_recognition.md`)
+- **Next:** Phase 6 — Text-to-speech (Bengali/English, clarity, latency, interruption)
 
 ## Hardware constraints (verified)
 
@@ -121,4 +133,7 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
   robustness, tracking/alert dedup, fine-tune smoke run, gaps
 - `documentation/phase_4_ocr.md` — Bengali + English OCR engine comparison, BanglaWild
   breakdowns, synthetic checks, cloud adapter guard rails, gaps
+- `documentation/phase_5_speech_recognition.md` — Bengali/English/mixed ASR engine
+  comparison on FLEURS Bengali + tiny English/mixed checks, robustness proxy, latency/
+  memory/VRAM, cloud ASR adapter guard rails, gaps
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

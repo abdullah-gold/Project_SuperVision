@@ -28,6 +28,8 @@ uv run python ai-research/preprocessing/dataset_audit.py \
 | `build_coco_manifest.py` | COCO 2017 val (uses JSON; skips crowd boxes) | `objects/coco_2017` |
 | `extract_coco_from_parquet.py` | Extracts val2017 JPEGs from HF parquet mirror (`uv run --with pyarrow`) | `objects/coco_2017/raw/val2017` |
 | `build_fleurs_manifest.py` | FLEURS Bengali test (uses `soundfile` for FLOAT WAVs) | `speech/fleurs_bn` |
+| `make_synthetic_speech.py` | Phase 5 synthetic ASR pipeline checks: `--mode en` (Piper TTS, needs `uv run --with piper-tts`) and `--mode mixed` (Shobdo Voice v2 Pro via local upstream repo clone) → 16 kHz mono WAV | `speech/synthetic_en_tts`, `speech/synthetic_mixed_tts` |
+| `extract_librispeech_dummy.py` | Tiny real-English smoke set from `hf-internal-testing/librispeech_asr_dummy` parquet (9.2 MB; needs `uv run --with pyarrow`) | `speech/librispeech_dummy` |
 | `build_banglawild_manifest.py` | BanglaWild CSV + images (PNG fallback, NFC text, stem IDs) | `bengali_ocr/banglawild` |
 | `make_synthetic_bn_ocr.py` | Synthetic printed Bengali OCR (deterministic, grouped splits) | `bengali_ocr/synthetic_bangla_printed` |
 | `make_synthetic_en_mixed_ocr.py` | Synthetic English + Bengali-English mixed OCR pipeline checks (deterministic, grouped splits) | `english_ocr/synthetic_english_printed`, `bengali_ocr/synthetic_banglish_mixed` |
@@ -38,8 +40,14 @@ uv run python ai-research/preprocessing/dataset_audit.py \
 
 - `data/bn_seed_phrases.txt` — 63 hand-written Bengali phrases used by
   `make_synthetic_bn_ocr.py` (same phrase never crosses train/val/test).
-- `data/en_seed_phrases.txt` — 59 English phrases for `make_synthetic_en_mixed_ocr.py`.
-- `data/mix_seed_phrases.txt` — 40 Bengali-English mixed phrases (same never-cross rule).
+- `data/en_seed_phrases.txt` — 59 English phrases for `make_synthetic_en_mixed_ocr.py`
+  and the `synthetic_en_tts` speech pipeline check.
+- `data/mix_seed_phrases.txt` — 40 Bengali-English mixed phrases (same never-cross rule),
+  also used for the `synthetic_mixed_tts` speech pipeline check.
+- `speech/synthetic_*` and `speech/librispeech_dummy` are tiny (40-73 utterances)
+  generated/evaluation-only test sets; see each dataset's `README.md` on the data disk.
+  Piper TTS voice weights are kept under `/mnt/supervision-ai/models/tts/piper/` (not a
+  runtime engine).
 
 ## Typical order per dataset
 

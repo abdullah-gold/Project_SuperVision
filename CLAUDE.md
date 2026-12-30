@@ -65,7 +65,15 @@ authenticated, with connection monitoring/reconnection.
   full BanglaWild test + synthetic Bengali/English/mixed checks; guarded cloud OCR
   adapters added but disabled/not called; no real English benchmark or keys yet)
   (`documentation/phase_4_ocr.md`)
-- Next: Phase 5 — Speech recognition (Bengali/English/mixed, WER, latency)
+- Phase 5 — Speech recognition: **done for local engines on available data** (4 local
+  ASR engines evaluated on all 920 FLEURS Bengali test utterances + tiny real-English
+  LibriSpeech dummy + synthetic English/mixed TTS checks + 7-condition robustness proxy
+  on a 100-utterance FLEURS subset; Bangla Zipformer CPU INT8 best on Bengali at 7.41%
+  micro WER / 1.95% micro CER, 250.8 ms median, no GPU, most robust; generic
+  Whisper-small best on English smoke checks but fails on forced Bengali; guarded cloud
+  ASR adapters added but disabled/not called; no real English benchmark, real code-mixed
+  speech or phone-mic audio yet) (`documentation/phase_5_speech_recognition.md`)
+- Next: Phase 6 — Text-to-speech (Bengali/English, clarity, latency, interruption)
 
 ## Development workflow
 

@@ -11,6 +11,7 @@ implemented (Phase 1); the remaining packages are placeholders for the phases no
 | `schemas/` | Pydantic request/response and shared data models | 9 |
 | `security/` | Auth, rate limiting, local-network trust rules | 9, 14 |
 | `ocr/` | Local OCR engines (Tesseract/EasyOCR/Shobdo), metrics/normalization, guarded cloud adapters | 4 |
+| `asr/` | Local ASR engines (Bangla Zipformer, Shobdo-ASR-v3-Mobile, Whisper-small CT2, Shobdo Ear), 16 kHz audio utils/corruptions, WER/CER metrics, guarded cloud ASR adapters | 5 |
 | `services/` | Vision/OCR/ASR/TTS service wrappers and job queues | 3–6, 9 |
 | `decision_engine/` | Deterministic alert/response logic over model outputs | 8 |
 | `tool_router/` | Whitelisted structured tools only (no unrestricted shell) | 8 |
@@ -22,3 +23,7 @@ Rules of thumb: keep inference out of request handlers (use queues/workers), laz
 models, never log secrets or private user data, and prefer deterministic CV logic over
 LLM calls for routine frame processing. OCR is local-first; cloud OCR adapters are
 disabled unless `SUPERVISION_OCR_CLOUD_ENABLED=true` and credentials are supplied.
+ASR is local-first too: cloud speech adapters (`asr/cloud.py`) are disabled unless
+`SUPERVISION_ASR_CLOUD_ENABLED=true` and credentials are supplied. For CTranslate2
+(CUDA) engines, `torch` is imported during `load()` so the torch-bundled cuBLAS
+runtime is discoverable on this machine.

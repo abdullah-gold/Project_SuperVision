@@ -1,0 +1,66 @@
+"""Local-first ASR engines, audio helpers and WER/CER metrics for Super Vision AI (Phase 5)."""
+
+from .audio import (
+    CORRUPTIONS,
+    TARGET_SR,
+    add_white_noise,
+    audio_summary,
+    corrupt_audio,
+    duration_s,
+    load_audio,
+    resample_audio,
+    rms_dbfs,
+    split_long_audio,
+    telephony_filter,
+)
+from .cloud import (
+    CLOUD_PROVIDERS,
+    AzureSpeechEngine,
+    CloudASRDisabled,
+    CloudASRNotConfigured,
+    CloudASRRequestError,
+    CloudASRUnavailable,
+    GoogleCloudSpeechEngine,
+    cloud_language_code,
+    create_cloud_engine,
+)
+from .text import (
+    char_error_rate,
+    evaluate_asr_pairs,
+    levenshtein,
+    normalize_asr_text,
+    word_edit_counts,
+    word_error_rate,
+)
+from .types import ASRResult, ASRSegment
+
+__all__ = [
+    "CLOUD_PROVIDERS",
+    "CORRUPTIONS",
+    "TARGET_SR",
+    "ASRResult",
+    "ASRSegment",
+    "AzureSpeechEngine",
+    "CloudASRDisabled",
+    "CloudASRNotConfigured",
+    "CloudASRRequestError",
+    "CloudASRUnavailable",
+    "GoogleCloudSpeechEngine",
+    "add_white_noise",
+    "audio_summary",
+    "char_error_rate",
+    "cloud_language_code",
+    "corrupt_audio",
+    "create_cloud_engine",
+    "duration_s",
+    "evaluate_asr_pairs",
+    "levenshtein",
+    "load_audio",
+    "normalize_asr_text",
+    "resample_audio",
+    "rms_dbfs",
+    "split_long_audio",
+    "telephony_filter",
+    "word_edit_counts",
+    "word_error_rate",
+]

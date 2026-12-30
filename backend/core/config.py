@@ -46,6 +46,14 @@ class Settings(BaseSettings):
     azure_vision_endpoint: str = ""
     azure_vision_key: str = ""
 
+    # ASR (Phase 5): local-first defaults. Cloud ASR is opt-in only.
+    asr_engine: str = "bangla_zipformer"
+    asr_language: str = "bn"
+    asr_cloud_enabled: bool = False
+    google_cloud_speech_api_key: str = ""
+    azure_speech_region: str = ""
+    azure_speech_key: str = ""
+
     @property
     def models_dir(self) -> Path:
         return self.data_dir / "models"
@@ -53,6 +61,10 @@ class Settings(BaseSettings):
     @property
     def ocr_models_dir(self) -> Path:
         return self.models_dir / "ocr"
+
+    @property
+    def asr_models_dir(self) -> Path:
+        return self.models_dir / "asr"
 
     @property
     def datasets_dir(self) -> Path:
