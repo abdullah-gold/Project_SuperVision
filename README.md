@@ -16,9 +16,9 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
 - **Phase 2 — Dataset engineering:** complete for approved Tier 1 data — COCO val2017
   (4,952 images), Open Images V7 val obstacle subset (278 images: Door/Stairs/Ladder/
   Door handle), FLEURS Bengali test (920 utterances), BanglaWild (2,535 images, eval
-  only, CC-BY-NC), and synthetic Bengali printed OCR (252 images); all manifests audited
-  with 0 errors (see `documentation/phase_2_dataset_engineering.md`,
-  `configs/datasets.yaml`)
+  only, CC-BY-NC), synthetic Bengali printed OCR (252 images), and Phase 4 synthetic
+  English/mixed OCR pipeline checks; all manifests audited with 0 errors (see
+  `documentation/phase_2_dataset_engineering.md`, `configs/datasets.yaml`)
 - **Phase 3 — Computer Vision:** evaluation/tracking/alert-dedup/fine-tune pipeline
   complete on available data — full COCO val2017 comparison of YOLO11n, YOLO11s,
   RF-DETR Nano and torchvision Faster R-CNN MobileNetV3; zero-shot obstacle evals
@@ -26,7 +26,14 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   `AlertGate`; YOLO11n COCO128 fine-tune smoke run. Obstacle/key production training
   remains blocked on labelled training splits (see
   `documentation/phase_3_computer_vision.md`)
-- **Next:** Phase 4 — OCR (Bengali + English comparison and evaluation)
+- **Phase 4 — OCR:** local-first baseline evaluated on all 2,535 BanglaWild test
+  images and synthetic Bengali/English/mixed checks — EasyOCR (`bn+en`, GPU) micro CER
+  37.94% / exact 6.31% at 359 ms median (best real-scene Bengali); Shobdo Read v2.2
+  CPU INT8 fastest at 60 ms median but micro CER 85.61%; Tesseract 5.5 unsuitable on
+  full scenes (180.48% CER) though strong on clean synthetic lines. Guarded cloud OCR
+  adapters added but disabled and never called (no keys). Real English benchmark and
+  real phone captures still pending (see `documentation/phase_4_ocr.md`)
+- **Next:** Phase 5 — Speech recognition (Bengali/English/mixed ASR, WER, latency)
 
 ## Hardware constraints (verified)
 
@@ -45,9 +52,9 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
 ```
 SuperVisionAI/
 ├── ai-research/        # research code (see ai-research/README.md)
-│   ├── preprocessing/  # manifests, audits, builders; data/bn_seed_phrases.txt
+│   ├── preprocessing/  # manifests, audits, builders; seed phrase lists
 │   ├── training/       # fine-tuning scripts (Phase 3+)
-│   ├── evaluation/     # benchmarks + metrics (Phase 3+)
+│   ├── evaluation/     # detection/OCR benchmark runners + metrics (Phase 3+)
 │   ├── experiments/    # run logs/notes
 │   ├── notebooks/      # exploratory only
 │   └── datasets -> /mnt/supervision-ai/datasets
@@ -112,4 +119,6 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 - `documentation/phase_2_dataset_engineering.md` — datasets, manifests, audits, limits
 - `documentation/phase_3_computer_vision.md` — detector benchmarks, obstacles,
   robustness, tracking/alert dedup, fine-tune smoke run, gaps
+- `documentation/phase_4_ocr.md` — Bengali + English OCR engine comparison, BanglaWild
+  breakdowns, synthetic checks, cloud adapter guard rails, gaps
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

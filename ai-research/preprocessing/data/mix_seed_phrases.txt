@@ -1,0 +1,41 @@
+# Seed phrases for synthetic Bengali-English mixed printed OCR (pipeline validation only).
+Bus স্টপ ১০ মিনিট
+Wi-Fi পাসওয়ার্ড 12345
+Room 204 বুকিং
+Gate B বাম দিকে
+Exit ডান দিকে
+OPD টোকেন 42
+৳৫০০ টাকা জমা
+Bill মোট 1450 টাকা
+Platform 2 এখানে
+Ticket কাউন্টার বন্ধ
+Hospital ২৪ ঘণ্টা খোলা
+Emergency নম্বর 999
+Police স্টেশন সামনে
+Bank সকাল ১০টা খোলে
+ATM ভেতরে আছে
+Restroom এই দিকে
+Water ফ্রি
+Charging পয়েন্ট 3
+Shop বন্ধ Friday
+Delivery 30 মিনিট
+Order 47 প্রস্তুত
+Table 6 খালি
+Floor 3 এ উঠুন
+Block A ডান পাশে
+Date 30 December 2026
+Invoice 8821 দেখান
+Price 250 টাকা
+20 Percent ছাড়
+Stock শেষ
+New Arrival
+Customer Service 2
+Help Desk বন্ধ
+Lift নষ্ট
+Stairs ব্যবহার করুন
+No Smoking ধন্যবাদ
+Danger 440 Volt
+First Aid বক্স
+Assembly Point 2
+Taxi স্ট্যান্ড
+Train 9:30 ছাড়বে

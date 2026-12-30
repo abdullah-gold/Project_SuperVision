@@ -1,0 +1,61 @@
+# Seed phrases for synthetic English printed OCR (local generation, pipeline validation only).
+# Keep one phrase per line; lines starting with # are ignored.
+Emergency Exit
+Push to Open
+Pull to Open
+No Entry
+Staff Only
+Waiting Room
+Ticket Counter
+Platform 2
+Gate B
+Cashier
+Pharmacy
+Hospital
+Police Station
+Bus Stop
+Railway Station
+Post Office
+Bank
+ATM
+Restroom
+Drinking Water
+Wi-Fi Password
+Charging Point
+Information Desk
+Help Center
+Customer Service
+Opening Hours
+Closed on Friday
+Please Wait Here
+Queue Starts Here
+Do Not Touch
+Fragile Handle With Care
+This Side Up
+Keep Away From Fire
+No Smoking
+No Parking
+Wet Floor
+Caution Hot Surface
+Use Hand Sanitizer
+Face Mask Required
+Take One
+Price 250 Taka
+Discount 20 Percent
+Bill Total 1450 Taka
+Order Number 47
+Table 6
+Room 204
+Floor 3
+Block A
+Building 2
+Date 30 December 2026
+Invoice Number 8821
+Paid in Full
+Thank You
+Welcome
+Danger High Voltage
+First Aid
+Assembly Point
+Lift Out of Order
+Use Stairs

@@ -60,7 +60,12 @@ authenticated, with connection monitoring/reconnection.
   YOLO11n COCO128 pipeline fine-tune). Obstacle/key production training blocked: no
   labelled train split (val splits are eval-only; keys absent from COCO/OI).
   (`documentation/phase_3_computer_vision.md`)
-- Next: Phase 4 — OCR (Bengali + English comparison and evaluation)
+- Phase 4 — OCR (Bengali + English): **done for local engines on available data**
+  (Tesseract 5.5 ben+eng, EasyOCR 1.7.2 bn+en, Shobdo Read v2.2 ONNX INT8 evaluated on
+  full BanglaWild test + synthetic Bengali/English/mixed checks; guarded cloud OCR
+  adapters added but disabled/not called; no real English benchmark or keys yet)
+  (`documentation/phase_4_ocr.md`)
+- Next: Phase 5 — Speech recognition (Bengali/English/mixed, WER, latency)
 
 ## Development workflow
 
@@ -90,7 +95,7 @@ curl http://127.0.0.1:8000/health
 1. Project foundation — done
 2. Dataset engineering (objects, obstacles, Bengali/English OCR, speech, scenes)
 3. Computer vision: detection + tracking, fine-tune, evaluate — done for available data
-4. OCR: Bengali + English comparison and evaluation
+4. OCR: Bengali + English comparison and evaluation — done for local engines on available data
 5. Speech recognition: Bengali/English/mixed, WER, latency
 6. Text-to-speech: Bengali/English, clarity, latency, interruption
 7. Visual memory: save/search/delete observations, embeddings

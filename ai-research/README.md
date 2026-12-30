@@ -8,15 +8,16 @@ lives here in git; large data and weights stay on the NVMe disk under
 |---|---|
 | `preprocessing/` | Manifest schema, hashing, audits, dataset builders/fetchers (see its README) |
 | `training/` | Fine-tuning scripts and training configs (Phase 3+: `finetune_yolo_coco128.py`) |
-| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3) |
+| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4) |
 | `tracking/` | ByteTrack wrapper, IoU/centroid baselines, CLEAR-MOT metrics, `AlertGate` (Phase 3) |
 | `experiments/` | Run logs and notes for individual experiments (not bulk checkpoints) |
-| `notebooks/` | Exploratory notebooks only; reproducible code moves into scripts (`phase3_computer_vision_eval.ipynb`) |
+| `notebooks/` | Exploratory notebooks only; reproducible code moves into scripts (`phase3_computer_vision_eval.ipynb`, `phase4_ocr_eval.ipynb`) |
 | `datasets/` | Symlink to `/mnt/supervision-ai/datasets` (git-ignored) |
 
 Rules:
 
 - Never commit datasets, model weights, experiment outputs, or private captures.
 - Every result must come from an executed script with recorded metrics and environment.
-- Only evaluation splits (COCO val, Open Images val subset, FLEURS test, BanglaWild)
-  are present so far; do not train/fine-tune on them.
+- Only evaluation splits (COCO val, Open Images val subset, FLEURS test, BanglaWild) and
+  tiny synthetic OCR sets are present so far; do not train/fine-tune on eval splits.
+  BanglaWild is CC-BY-NC-4.0 and evaluation-only.

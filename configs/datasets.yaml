@@ -108,6 +108,20 @@ datasets:
       Noto Sans/Serif Bengali (OFL-1.1). Grouped 80/10/10 split: 200 train / 32 val /
       20 test. Synthetic starter data only, not real-world validation.
 
+  - name: synthetic_banglish_mixed
+    category: bengali_ocr
+    tasks: [ocr]
+    url: local generation (make_synthetic_en_mixed_ocr.py)
+    license: synthetic (generated locally; fonts OFL-1.1 / DejaVu license)
+    scale: 160 samples (40 mixed phrases x 4 variants)
+    priority: medium
+    status: generated
+    approval_required: false
+    notes: >
+      Phase 4 pipeline-check data: 128 train / 20 val / 12 test (grouped by phrase, seed 42).
+      Mixed Bengali + Latin runs rendered with per-script fonts on a shared baseline.
+      Synthetic only; test split (12 images) is not real-world evidence.
+
   - name: bangla_ocr_validation_printed
     category: bengali_ocr
     tasks: [ocr]
@@ -129,6 +143,20 @@ datasets:
     status: not_downloaded
     approval_required: true
     notes: Handwriting is a stretch goal; optional after printed OCR works.
+
+  - name: synthetic_english_printed
+    category: english_ocr
+    tasks: [ocr]
+    url: local generation (make_synthetic_en_mixed_ocr.py)
+    license: synthetic (generated locally; DejaVu / OFL-1.1 fonts)
+    scale: 236 samples (59 English phrases x 4 variants)
+    priority: low
+    status: generated
+    approval_required: false
+    notes: >
+      Phase 4 pipeline-check data: 188 train / 32 val / 16 test (grouped by phrase, seed 42).
+      A real English OCR benchmark (TextOCR, DocLayNet, HierText) is still not downloaded
+      and requires approval; do not cite synthetic English results as real-world accuracy.
 
   - name: textocr
     category: english_ocr

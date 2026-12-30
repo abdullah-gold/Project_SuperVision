@@ -37,9 +37,22 @@ class Settings(BaseSettings):
 
     max_upload_mb: int = 20
 
+    # OCR (Phase 4): local-first defaults. Cloud OCR is opt-in only.
+    ocr_engine: str = "easyocr"
+    ocr_language: str = "bn+en"
+    ocr_max_side: int = 1280
+    ocr_cloud_enabled: bool = False
+    google_cloud_vision_api_key: str = ""
+    azure_vision_endpoint: str = ""
+    azure_vision_key: str = ""
+
     @property
     def models_dir(self) -> Path:
         return self.data_dir / "models"
+
+    @property
+    def ocr_models_dir(self) -> Path:
+        return self.models_dir / "ocr"
 
     @property
     def datasets_dir(self) -> Path:

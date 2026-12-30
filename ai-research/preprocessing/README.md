@@ -30,6 +30,7 @@ uv run python ai-research/preprocessing/dataset_audit.py \
 | `build_fleurs_manifest.py` | FLEURS Bengali test (uses `soundfile` for FLOAT WAVs) | `speech/fleurs_bn` |
 | `build_banglawild_manifest.py` | BanglaWild CSV + images (PNG fallback, NFC text, stem IDs) | `bengali_ocr/banglawild` |
 | `make_synthetic_bn_ocr.py` | Synthetic printed Bengali OCR (deterministic, grouped splits) | `bengali_ocr/synthetic_bangla_printed` |
+| `make_synthetic_en_mixed_ocr.py` | Synthetic English + Bengali-English mixed OCR pipeline checks (deterministic, grouped splits) | `english_ocr/synthetic_english_printed`, `bengali_ocr/synthetic_banglish_mixed` |
 | `fetch_open_images_subset.py` | Streams HF Open Images val shards, keeps Door/Stairs/Ladder/Door handle rows (`uv run --with pyarrow`; needs scratch space on NVMe) | `obstacles/open_images_v7/raw` |
 | `build_open_images_manifest.py` | Matched rows + per-image license metadata → manifest | `obstacles/open_images_v7` |
 
@@ -37,6 +38,8 @@ uv run python ai-research/preprocessing/dataset_audit.py \
 
 - `data/bn_seed_phrases.txt` — 63 hand-written Bengali phrases used by
   `make_synthetic_bn_ocr.py` (same phrase never crosses train/val/test).
+- `data/en_seed_phrases.txt` — 59 English phrases for `make_synthetic_en_mixed_ocr.py`.
+- `data/mix_seed_phrases.txt` — 40 Bengali-English mixed phrases (same never-cross rule).
 
 ## Typical order per dataset
 

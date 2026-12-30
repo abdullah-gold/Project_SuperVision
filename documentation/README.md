@@ -10,6 +10,7 @@ files touched, commands run, actual measured results, limitations, and next step
 | `phase_1_foundation.md` | 1 — Project foundation | complete |
 | `phase_2_dataset_engineering.md` | 2 — Dataset engineering | complete for approved Tier 1 data |
 | `phase_3_computer_vision.md` | 3 — Computer vision | evaluation/tracking/fine-tune pipeline complete; obstacle/key fine-tune blocked on train split |
+| `phase_4_ocr.md` | 4 — OCR (Bengali + English) | local baseline evaluated on real BanglaWild + synthetic checks; cloud adapters prepared, no live calls; real English benchmark pending |
 
 Related machine-readable/config docs:
 
@@ -19,4 +20,4 @@ Related machine-readable/config docs:
 - Dataset-level docs live on the data disk: `/mnt/supervision-ai/datasets/README.md`
   and each dataset's `manifests/ATTRIBUTION.md`.
 
-Next: `phase_4_ocr.md` (Bengali + English OCR comparison and evaluation).
+Next: Phase 5 — Speech recognition (Bengali/English/mixed ASR, WER, latency).
