@@ -54,7 +54,13 @@ authenticated, with connection monitoring/reconnection.
   Open Images V7 val obstacle subset, FLEURS bn test, BanglaWild eval, synthetic Bengali
   OCR; manifests audited) (`documentation/phase_2_dataset_engineering.md`,
   `configs/datasets.yaml`)
-- Next: Phase 3 — Computer Vision (pretrained detector evaluation + tracking)
+- Phase 3 — Computer Vision: **done for available data** (full COCO val benchmarks of
+  YOLO11n/YOLO11s/RF-DETR Nano/Faster R-CNN MobileNetV3, zero-shot OWL-ViT & YOLO-World
+  obstacle evals, synthetic robustness, ByteTrack/IoU/centroid tracking + AlertGate,
+  YOLO11n COCO128 pipeline fine-tune). Obstacle/key production training blocked: no
+  labelled train split (val splits are eval-only; keys absent from COCO/OI).
+  (`documentation/phase_3_computer_vision.md`)
+- Next: Phase 4 — OCR (Bengali + English comparison and evaluation)
 
 ## Development workflow
 
@@ -83,7 +89,7 @@ curl http://127.0.0.1:8000/health
 0. Environment audit — done
 1. Project foundation — done
 2. Dataset engineering (objects, obstacles, Bengali/English OCR, speech, scenes)
-3. Computer vision: detection + tracking, fine-tune, evaluate
+3. Computer vision: detection + tracking, fine-tune, evaluate — done for available data
 4. OCR: Bengali + English comparison and evaluation
 5. Speech recognition: Bengali/English/mixed, WER, latency
 6. Text-to-speech: Bengali/English, clarity, latency, interruption

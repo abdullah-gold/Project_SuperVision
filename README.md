@@ -19,7 +19,14 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   only, CC-BY-NC), and synthetic Bengali printed OCR (252 images); all manifests audited
   with 0 errors (see `documentation/phase_2_dataset_engineering.md`,
   `configs/datasets.yaml`)
-- **Next:** Phase 3 — Computer Vision (pretrained detector evaluation and tracking)
+- **Phase 3 — Computer Vision:** evaluation/tracking/alert-dedup/fine-tune pipeline
+  complete on available data — full COCO val2017 comparison of YOLO11n, YOLO11s,
+  RF-DETR Nano and torchvision Faster R-CNN MobileNetV3; zero-shot obstacle evals
+  (OWL-ViT, YOLO-World); synthetic robustness; ByteTrack + IoU/centroid tracking with
+  `AlertGate`; YOLO11n COCO128 fine-tune smoke run. Obstacle/key production training
+  remains blocked on labelled training splits (see
+  `documentation/phase_3_computer_vision.md`)
+- **Next:** Phase 4 — OCR (Bengali + English comparison and evaluation)
 
 ## Hardware constraints (verified)
 
@@ -103,4 +110,6 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 - `documentation/phase_0_environment_audit.md` — audit report and constraints
 - `documentation/phase_1_foundation.md` — foundation setup and verification results
 - `documentation/phase_2_dataset_engineering.md` — datasets, manifests, audits, limits
+- `documentation/phase_3_computer_vision.md` — detector benchmarks, obstacles,
+  robustness, tracking/alert dedup, fine-tune smoke run, gaps
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

@@ -1,11 +1,12 @@
-# Super Vision AI — Dataset Registry (Phase 2)
-# Status reflects 2026-12-29 research. NOTHING has been downloaded yet.
+# Super Vision AI — Dataset Registry (Phase 2; updated in Phase 3)
+# Status reflects 2026-12-30. Some approved eval subsets/smoke-train data are downloaded;
+# see per-entry `status`. Use status values, not this header, for what is on disk.
 # Licenses were taken from public dataset pages/papers and MUST be re-verified
 # against the original source before downloading or redistributing.
 # approval_required: true means ask the user before downloading the full dataset.
 
 version: 1
-updated: "2026-12-29"
+updated: "2026-12-30"
 data_root: /mnt/supervision-ai/datasets
 
 datasets:
@@ -39,6 +40,22 @@ datasets:
       val2017 downloaded via HF mirrors (detection-datasets/coco images + merve/coco
       annotations) because the official server was too slow. 4,952 annotated images,
       36,335 non-crowd annotations; evaluation only. Train split not downloaded.
+
+  - name: coco128
+    category: objects
+    tasks: [detection]
+    url: https://github.com/ultralytics/assets/releases (COCO128 subset of COCO train2017)
+    license: COCO annotations CC-BY-4.0; per-image Flickr licenses vary (see LICENSE/README in folder)
+    scale: 128 train2017 images / ~929 boxes, 80 classes (~7.5 MB)
+    priority: low
+    status: downloaded_smoke_train
+    approval_required: false
+    notes: >
+      Small pipeline-validation fine-tuning subset downloaded automatically by Ultralytics
+      (2026-12-30) to /mnt/supervision-ai/datasets/coco128. Disjoint from COCO val2017.
+      Used only for the Phase 3 fine-tuning smoke run (YOLO11n, 10 epochs); NOT obstacle/key
+      training data and not a production model. Train/val inside coco128 overlap, so its
+      self-reported mAP is not a held-out metric; report COCO val2017 evaluation instead.
 
   - name: roboflow_key_datasets
     category: objects

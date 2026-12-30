@@ -9,6 +9,7 @@ files touched, commands run, actual measured results, limitations, and next step
 | `phase_0_environment_audit.md` | 0 — Environment audit | complete |
 | `phase_1_foundation.md` | 1 — Project foundation | complete |
 | `phase_2_dataset_engineering.md` | 2 — Dataset engineering | complete for approved Tier 1 data |
+| `phase_3_computer_vision.md` | 3 — Computer vision | evaluation/tracking/fine-tune pipeline complete; obstacle/key fine-tune blocked on train split |
 
 Related machine-readable/config docs:
 
@@ -18,4 +19,4 @@ Related machine-readable/config docs:
 - Dataset-level docs live on the data disk: `/mnt/supervision-ai/datasets/README.md`
   and each dataset's `manifests/ATTRIBUTION.md`.
 
-Next: `phase_3_computer_vision.md` (pretrained detector evaluation + tracking).
+Next: `phase_4_ocr.md` (Bengali + English OCR comparison and evaluation).
