@@ -77,3 +77,12 @@ Rules:
   (9.04 s → `"হ্যালো হাওয়ার ইউ"`, 193 ms, partial/code-mixed) through chat to TTS. No cloud
   call or download occurs; explicit ear confirmation of earbuds audio, a TalkBack walkthrough
   and broader real-speech ASR validation remain to be done.
+  Phase 13 performance evaluation (`run_phase13_performance_eval.py`,
+  `phase13-performance-eval-v1`) runs an identical real-model workload against three isolated
+  servers (baseline CPU/no-draft, GPU/full-decode, optimized GPU+JPEG-draft) with a synthetic
+  12.1 MP label JPEG, a 16 kHz FLEURS Bengali clip, short/long Bengali TTS, WS rapid/LLM chat
+  (Ollama model unloaded before the cold call), 12 MP memory save/search/delete, a local
+  decode microbenchmark, VRAM sampling and server RSS. Artifacts are preserved under
+  `/mnt/supervision-ai/experiments/phase13/` (43/43 checks PASS, OCR warm e2e 4,270 → 964 ms,
+  engine 4,046 → 725 ms, decode+resize 164.8 → 56.8 ms, identical OCR text, real user store
+  fingerprint unchanged, generated token absent); no cloud call/download occurs.

@@ -162,7 +162,21 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   ear confirmation of earbuds output, TalkBack walkthrough, OCR on legible real-world text,
   TLS (Phase 14). No app/backend code changed; `ruff` clean, 274 tests passed
   (see `documentation/phase_12_system_integration.md`)
-- **Next:** Phase 13 — Real-time performance optimization (measured)
+- **Phase 13 — Real-time performance optimization:** measured with real local models on
+  three isolated servers (`baseline` CPU/no-draft, `gpu_full`, `optimized`) via
+  `ai-research/evaluation/run_phase13_performance_eval.py` — **43/43 checks PASS**,
+  artifacts in `/mnt/supervision-ai/experiments/phase13/`. Two safe changes: EasyOCR now
+  runs on CUDA when available with automatic CPU fallback on CUDA OOM
+  (`ocr_gpu=True`), and large JPEG uploads are decoded with PIL DCT draft scaling down to
+  `ocr_max_side` before OCR (`ocr_jpeg_draft=True`). Measured on a synthetic 12.1 MP photo:
+  OCR warm end-to-end median **4,270 → 964 ms (4.43×)**, OCR warm engine time
+  **4,046 → 725 ms (5.58×)**, local decode+resize **164.8 → 56.8 ms (2.9×)**, with
+  identical OCR text in every mode. ASR (~260–282 ms warm e2e), TTS (~263 ms for 8.9 s
+  audio), quick-reply (~50 ms) and memory paths were already fast and are unchanged;
+  GPU peak ~3.3 GiB of 4 GiB with EasyOCR + `qwen3.5:0.8b` resident. `ruff` clean,
+  **282 tests passed** (8 new), `scripts/health_check.py` ALL CHECKS PASSED (see
+  `documentation/phase_13_performance_optimization.md`)
+- **Next:** Phase 14 — Privacy and security
 
 ## Hardware constraints (verified)
 

@@ -11,16 +11,19 @@ local backups/retention/quota; the user-controlled visual-memory store remains s
 and is never created just by starting the app. Phase 11 adds the Android client under
 `android-app/` (see `android-app/README.md`) consuming these REST/WebSocket contracts;
 LAN/TLS hardening is Phase 14. The backend itself is unchanged in Phase 11.
+Phase 13 adds measured OCR performance defaults: EasyOCR runs on CUDA when available with
+automatic CPU fallback on CUDA out-of-memory (`ocr_gpu=True`), and OCR uploads decode large
+JPEGs with PIL draft DCT scaling down to `ocr_max_side` before OCR (`ocr_jpeg_draft=True`).
 
 | Path | Responsibility | Phase |
 |---|---|---|
 | `main.py` | FastAPI app factory `create_app(...)`, lifespan, HTTP guard middleware, public `/health`, router wiring, log redaction install | 1, 9 |
-| `core/config.py` | `pydantic-settings` config (`SUPERVISION_*` env vars) | 1, 4–9 |
+| `core/config.py` | `pydantic-settings` config (`SUPERVISION_*` env vars) | 1, 4–9, 13 |
 | `api/` | REST + WebSocket routers and shared auth/error/upload/job dependencies (`system`, `chat`, `memory`, `media`, `jobs`, `ws`, `deps`) | 9 |
 | `schemas/` | Strict Pydantic request/response and shared data models | 9 |
 | `security/` | Static-token auth, loopback policy, query-token log redaction, sliding-window rate limiter | 9, 14 |
-| `services/` | Lazy `ServiceRegistry`, bounded `JobQueue`, task closures, request/queue runner, media decode/WAV helpers, psutil/GPU `Monitor`, typed errors | 9 |
-| `ocr/` | Local OCR engines (Tesseract/EasyOCR/Shobdo), metrics/normalization, guarded cloud adapters | 4 |
+| `services/` | Lazy `ServiceRegistry`, bounded `JobQueue`, task closures, request/queue runner, media decode/WAV helpers (Phase 13 JPEG draft decode), psutil/GPU `Monitor`, typed errors | 9, 13 |
+| `ocr/` | Local OCR engines (Tesseract/EasyOCR/Shobdo; EasyOCR GPU default with CPU OOM fallback), metrics/normalization, guarded cloud adapters | 4, 13 |
 | `asr/` | Local ASR engines (Bangla Zipformer, Shobdo-ASR-v3-Mobile, Whisper-small CT2, Shobdo Ear), 16 kHz audio utils/corruptions, WER/CER metrics, guarded cloud ASR adapters | 5 |
 | `tts/` | Local CPU TTS engines (Shobdo Voice, Piper bn/en, MMS-TTS bn/en), text chunking, audio finalise/resample/stats, interruptible streaming service, guarded cloud TTS adapters | 6 |
 | `llm/` | Loopback-only Ollama client (`qwen3.5:0.8b` by default): rejects remote hosts/cloud model tags, native tool calls, `/api/ps`, unload | 8 |

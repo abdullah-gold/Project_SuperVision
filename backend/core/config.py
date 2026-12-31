@@ -66,7 +66,12 @@ class Settings(BaseSettings):
     ocr_engine: str = "easyocr"
     ocr_language: str = "bn+en"
     ocr_max_side: int = 1280
-    ocr_gpu: bool = False
+    # Phase 13: run EasyOCR on CUDA when available (falls back to CPU on missing CUDA or
+    # out-of-memory); measured ~5x faster than CPU on 12 MP phone photos. Set false to force CPU.
+    ocr_gpu: bool = True
+    # Phase 13: decode large JPEG uploads at a reduced DCT scale that is still >= ocr_max_side
+    # before OCR (skips full 12 MP decode; measured ~3.7x faster decode with identical text).
+    ocr_jpeg_draft: bool = True
     ocr_cloud_enabled: bool = False
     google_cloud_vision_api_key: str = ""
     azure_vision_endpoint: str = ""

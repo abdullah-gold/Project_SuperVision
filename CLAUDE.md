@@ -173,7 +173,19 @@ authenticated, with connection monitoring/reconnection.
   output pending, no TalkBack walkthrough, OCR only on text-free real frames, wider real-speech
   ASR validation deferred to Phase 15. No app/backend code changed; `ruff` clean, 274 tests
   passed.
-- Next: Phase 13 — Real-time performance optimization (measured)
+- Phase 13 done (2026-12-31): real-time performance optimization measured end-to-end on three
+  isolated servers (`run_phase13_performance_eval.py`, artifacts
+  `/mnt/supervision-ai/experiments/phase13/`, 43/43 checks PASS): EasyOCR now defaults to
+  CUDA when available (`ocr_gpu=True`) with automatic CUDA-OOM CPU fallback in
+  `backend/ocr/engines/easyocr.py`; large JPEGs use PIL DCT draft decode down to
+  `ocr_max_side` before OCR (`ocr_jpeg_draft=True`, `decode_image_bytes(..., draft_side=...)`).
+  Synthetic 12.1 MP OCR warm e2e median 4,270 → 964 ms (4.43×), engine 4,046 → 725 ms
+  (5.58×), decode+resize 164.8 → 56.8 ms (2.9×), OCR text identical in all modes; ASR/TTS/
+  quick-reply/memory unchanged and already fast; GPU peak ~3.3 GiB with EasyOCR + LLM
+  resident (~3.1–3.3 GiB of 4 GiB); cold OCR ~5.2 s and LLM cold/warm 6.2–9.1 s / 3.7–5.0 s
+  documented. `.env` `SUPERVISION_OCR_GPU=true`, live server restarted; 8 new tests,
+  `ruff` clean, 282 tests passed.
+- Next: Phase 14 — Privacy and security
 
 ## Development workflow
 
@@ -212,7 +224,7 @@ curl http://127.0.0.1:8000/health
 10. Database and storage: schema, migrations, backup, retention — done (SQLite + Alembic, backups/restore, retention, CLI, quota; LAN/TLS/encryption in Phase 14)
 11. Android client: Kotlin, Compose, CameraX, audio — done for build/JVM tests/lint + live backend contract; real-device pipeline session done in Phase 12 (audible TTS / real-speech ASR / TalkBack still unconfirmed; LAN/TLS in Phase 14)
 12. System integration — done (PC preflight 23/23; real Galaxy S21+ device session with open audio/accessibility caveats)
-13. Real-time performance optimization (measured)
+13. Real-time performance optimization — done (OCR GPU + JPEG draft decode; 4.4× OCR e2e; measured)
 14. Privacy and security
 15. Testing and validation
 16. Final documentation and deployment

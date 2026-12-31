@@ -86,8 +86,15 @@ def ocr_task(
     *,
     language: str | None = None,
 ) -> Callable[[], dict[str, Any]]:
+    # OCR engines downscale to settings.ocr_max_side anyway; decoding larger JPEG uploads
+    # directly at that scale avoids a full 12 MP decode (Phase 13, opt-out via config).
+    settings = getattr(services, "settings", None)
+    draft_side: int | None = None
+    if settings is not None and bool(getattr(settings, "ocr_jpeg_draft", True)):
+        draft_side = int(getattr(settings, "ocr_max_side", 0) or 0) or None
+
     def task() -> dict[str, Any]:
-        image = decode_image_bytes(raw)
+        image = decode_image_bytes(raw, draft_side=draft_side)
         engine = services.ocr_engine()
         try:
             result = engine.recognize(image, language=language)

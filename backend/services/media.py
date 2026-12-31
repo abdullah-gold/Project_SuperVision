@@ -20,8 +20,18 @@ from .errors import TaskError
 MAX_IMAGE_PIXELS = 25_000_000
 
 
-def decode_image_bytes(raw: bytes, *, max_pixels: int = MAX_IMAGE_PIXELS) -> Image.Image:
-    """Decode untrusted image bytes to an upright RGB PIL image with pixel limits."""
+def decode_image_bytes(
+    raw: bytes,
+    *,
+    max_pixels: int = MAX_IMAGE_PIXELS,
+    draft_side: int | None = None,
+) -> Image.Image:
+    """Decode untrusted image bytes to an upright RGB PIL image with pixel limits.
+
+    ``draft_side`` enables the JPEG-only DCT draft decode (Phase 13): the image is decoded at
+    the smallest scale that keeps both sides >= ``draft_side`` (no-op for smaller images,
+    PNG/WebP, or non-JPEG data). The full-resolution pixel limit is always checked first.
+    """
     if not raw:
         raise TaskError("empty_file", "Uploaded file is empty.", status_code=400)
     try:
@@ -35,6 +45,9 @@ def decode_image_bytes(raw: bytes, *, max_pixels: int = MAX_IMAGE_PIXELS) -> Ima
                     f"Image exceeds the {max_pixels} pixel limit.",
                     status_code=413,
                 )
+            if draft_side is not None and int(draft_side) > 0:
+                # draft() must be called before load(); PIL ignores it for non-JPEG images.
+                opened.draft("RGB", (int(draft_side), int(draft_side)))
             opened.load()
             upright = ImageOps.exif_transpose(opened)
             rgb = upright.convert("RGB")
