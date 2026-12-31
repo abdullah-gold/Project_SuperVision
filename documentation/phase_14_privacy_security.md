@@ -282,5 +282,5 @@ Android: `android-app/app/src/main/AndroidManifest.xml`,
 Tests: `tests/security/test_privacy_security.py` (new),
 `tests/integration/test_security_hardening.py` (new), `tests/integration/helpers.py`.
 
-Docs: this report plus README/CLAUDE/documentation/backend/android-app/scripts/tests
+Docs: this report plus README/AGENTS/documentation/backend/android-app/scripts/tests
 README updates.

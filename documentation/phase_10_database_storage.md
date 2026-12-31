@@ -442,7 +442,7 @@ Modified:
 - `backend/services/queue.py` (optional snapshot persistence callback under lock)
 - `backend/schemas/__init__.py` (export `RetentionApplyRequest`)
 - `pyproject.toml`, `uv.lock` (Alembic 1.20.1 + Mako 1.4.3)
-- Documentation indexes: `documentation/README.md`, root `README.md`, `CLAUDE.md` (symlinked as
+- Documentation indexes: `documentation/README.md`, root `README.md`, `AGENTS.md` (symlinked as
   `AGENTS.md`), `backend/README.md`, `ai-research/README.md`, `tests/README.md`,
   `scripts/README.md`
 

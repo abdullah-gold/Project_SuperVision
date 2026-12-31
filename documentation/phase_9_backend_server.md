@@ -382,7 +382,7 @@ Modified:
   `স্থানীয়ভাবে অনুবাদ করা হয়েছে`; no behavioral metric change)
 - `pyproject.toml` (Ruff `B008` ignore for FastAPI `Depends` defaults in
   `backend/api/*.py`)
-- Documentation indexes: `documentation/README.md`, root `README.md`, `CLAUDE.md`,
+- Documentation indexes: `documentation/README.md`, root `README.md`, `AGENTS.md`,
   `backend/README.md`, `ai-research/README.md`, `tests/README.md`,
   `scripts/README.md`
 

@@ -2,7 +2,7 @@
 
 Phase-by-phase reports for Super Vision AI. Each phase file records what was done,
 files touched, commands run, actual measured results, limitations, and next steps.
-`CLAUDE.md` (symlinked as `AGENTS.md`) is the contributor/agent rulebook and roadmap.
+`AGENTS.md` is the contributor/agent rulebook and roadmap.
 
 | Document | Phase | Status |
 |---|---|---|

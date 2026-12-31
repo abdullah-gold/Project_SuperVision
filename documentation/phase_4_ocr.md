@@ -274,7 +274,7 @@ Config/docs:
 - `.env.example` — OCR env vars with cloud disabled and empty credentials.
 - `pyproject.toml`, `uv.lock` — pytesseract, easyocr, onnxruntime additions.
 - `configs/datasets.yaml` — registered synthetic English + mixed OCR datasets.
-- `documentation/phase_4_ocr.md`, `documentation/README.md`, `README.md`, `CLAUDE.md`,
+- `documentation/phase_4_ocr.md`, `documentation/README.md`, `README.md`, `AGENTS.md`,
   `backend/README.md`, `ai-research/README.md`,
   `ai-research/preprocessing/README.md`.
 - `ai-research/notebooks/phase4_ocr_eval.ipynb` — reproducible results notebook.

@@ -429,7 +429,7 @@ Modified:
 - `backend/core/config.py`, `.env.example` (LLM/brain settings)
 - `backend/context_manager/__init__.py`, `backend/decision_engine/__init__.py`,
   `backend/tool_router/__init__.py` (exports)
-- Documentation indexes: `documentation/README.md`, root `README.md`, `CLAUDE.md`,
+- Documentation indexes: `documentation/README.md`, root `README.md`, `AGENTS.md`,
   `backend/README.md`, `ai-research/README.md`, `tests/README.md`
 
 Experiment artifacts (outside git:

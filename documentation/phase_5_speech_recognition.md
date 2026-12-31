@@ -472,7 +472,7 @@ Config/docs:
   `synthetic_mixed_tts`; `fleurs_en` updated to `status: downloaded_test`,
   `approval_required: false` after the approved download.
 - `documentation/phase_5_speech_recognition.md`, `documentation/README.md`, `README.md`,
-  `CLAUDE.md`, `backend/README.md`, `ai-research/README.md`,
+  `AGENTS.md`, `backend/README.md`, `ai-research/README.md`,
   `ai-research/preprocessing/README.md`, `tests/README.md`.
 - `ai-research/notebooks/phase5_asr_eval.ipynb` — reproducible results notebook.
 

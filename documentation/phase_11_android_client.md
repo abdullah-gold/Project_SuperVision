@@ -189,7 +189,7 @@ Final run: `uv run python ai-research/evaluation/run_phase11_android_client_chec
 - Added `ai-research/evaluation/run_phase11_android_client_check.py`.
 - Removed placeholder `android-app/.gitkeep`; updated `.gitignore` to ignore
   `android-app/.kotlin/`.
-- Updated docs: `README.md`, `CLAUDE.md`, `documentation/README.md`, `tests/README.md`,
+- Updated docs: `README.md`, `AGENTS.md`, `documentation/README.md`, `tests/README.md`,
   `scripts/README.md`, `ai-research/README.md`, `backend/README.md`, and this report.
 - **Not committed:** APK, Gradle/build outputs, `local.properties`, live evaluation data/artifacts
   (all remain under `/mnt/supervision-ai/experiments/phase11/`).

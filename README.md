@@ -260,7 +260,7 @@ SuperVisionAI/
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml      # dependencies (uv-managed)
-├── CLAUDE.md           # contributor/agent rules (AGENTS.md symlink)
+├── AGENTS.md           # contributor/agent rules
 └── README.md
 ```
 
@@ -357,4 +357,4 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
   user service), final verification results, operator runbook, documentation map and
   known limitations
 - `android-app/README.md` — Android build/install/connect instructions and client notes
-- `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo
+- `AGENTS.md` — engineering rules and roadmap for AI agents working on this repo

@@ -69,7 +69,7 @@ uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000   # + curl /health
 ## Files created
 
 - `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore`, `.env.example`
-- `README.md`, `CLAUDE.md`, `AGENTS.md` (symlink to `CLAUDE.md`)
+- `README.md`, `AGENTS.md`
 - `backend/main.py`, `backend/core/config.py`, package `__init__.py` files
 - `scripts/health_check.py`, `scripts/run_server.sh`
 - `tests/unit/test_health.py`, `tests/unit/test_config.py`

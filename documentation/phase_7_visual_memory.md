@@ -303,7 +303,7 @@ Config/docs:
   `embedding_models_dir` / `visual_memory_dir` properties.
 - `.env.example` — visual-memory env vars (local-only, CPU, threshold 0.20).
 - `documentation/phase_7_visual_memory.md`, `documentation/README.md`, `README.md`,
-  `CLAUDE.md`, `backend/README.md`, `ai-research/README.md`, `tests/README.md`.
+  `AGENTS.md`, `backend/README.md`, `ai-research/README.md`, `tests/README.md`.
 - `configs/datasets.yaml` — unchanged (no dataset download; COCO val2017 and the seed
   files already existed).
 

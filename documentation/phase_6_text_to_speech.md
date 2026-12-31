@@ -464,7 +464,7 @@ Config/docs:
 - `.env.example` — TTS env vars with cloud disabled and empty credentials.
 - `pyproject.toml`, `uv.lock` — `piper-tts>=1.9.3` addition.
 - `documentation/phase_6_text_to_speech.md`, `documentation/README.md`, `README.md`,
-  `CLAUDE.md`, `backend/README.md`, `ai-research/README.md`, `tests/README.md`.
+  `AGENTS.md`, `backend/README.md`, `ai-research/README.md`, `tests/README.md`.
 - `configs/datasets.yaml` — intentionally unchanged: no new dataset was downloaded;
   Phase 6 prompts reuse the existing seed-phrase files and model provenance lives in
   `/mnt/supervision-ai/models/tts/**/SOURCES.json`.

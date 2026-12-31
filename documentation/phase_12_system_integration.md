@@ -160,7 +160,7 @@ Save & test, so this was a test-setup artifact, not an app bug).
   868 lines, `phase12-pc-preflight-v2`; refuses to overwrite output dir; isolated server/data,
   real local models, app-exact requests, secret scan, real-store fingerprint; ruff clean).
 - **Added (docs):** `documentation/phase_12_system_integration.md`; updated `README.md`,
-  `CLAUDE.md`, `documentation/README.md`, `ai-research/README.md`.
+  `AGENTS.md`, `documentation/README.md`, `ai-research/README.md`.
 - **Not modified:** backend, Android app, `.env` settings, database, real user observations
   (apart from the temporary test observation created and deleted via the app UI).
 - **Commands:** `.venv/bin/python ai-research/evaluation/run_phase12_system_integration_check.py
@@ -177,7 +177,7 @@ Save & test, so this was a test-setup artifact, not an app bug).
 
 ## 8. Next steps
 
-- **Phase 13:** real-time performance optimization (measured) per the `CLAUDE.md` roadmap
+- **Phase 13:** real-time performance optimization (measured) per the `AGENTS.md` roadmap
   (phone-independent work first).
 - Optional user confirmations before/alongside Phase 13: confirm earbuds playback is audible,
   rotate the API token, and try TalkBack; broader real-speech ASR validation and final device

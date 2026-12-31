@@ -162,7 +162,7 @@ systemctl --user restart supervision-ai.service
 ## 4. Final documentation map
 
 - `README.md` — project overview, final status, setup/run commands, layout, hardware constraints.
-- `CLAUDE.md` (→ `AGENTS.md`) — contributor/agent rules, phase status, architecture constraints.
+- `AGENTS.md` — contributor/agent rules, phase status, architecture constraints.
 - `documentation/README.md` — index of all phase reports (0–16).
 - `documentation/phase_0…15_*.md` — per-phase design, evaluation, integration, performance,
   security, and physical-device validation reports.
