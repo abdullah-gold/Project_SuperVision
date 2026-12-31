@@ -134,7 +134,23 @@ authenticated, with connection monitoring/reconnection.
   untouched. Live run: 92/92 database/storage cases passed, 274 tests passed,
   independent on-disk verification 0 errors/0 warnings, Alembic head `0002_audit`; no
   Android/LAN/TLS/encryption-at-rest yet (`documentation/phase_10_database_storage.md`)
-- Next: Phase 11 — Android client (Kotlin, Jetpack Compose, CameraX, audio)
+- Phase 11 — Android client: **done for build/JVM tests/lint and live local backend
+  contract; device runtime not yet verified** (`android-app/`, `android-app/README.md`).
+  Bengali-first Jetpack Compose client (`com.supervision.ai`, minSdk 26/targetSdk 35,
+  Kotlin 2.1.10, AGP 8.9.3, Gradle 8.11.1, CameraX 1.4.1, OkHttp 4.12.0): CameraX JPEG
+  capture → `/api/v1/ocr` + job polling; explicit-confirm save to visual memory; bearer-
+  header `/ws/chat` with REST fallback + persisted history; 30 s 16 kHz WAV mic → ASR;
+  TTS WAV playback; metadata-only memory list/search/delete; private settings with
+  fail-closed origin validation, `allowBackup=false`/data-extraction exclusions and no
+  token in logs/URLs/saved state. Debug APK built (19,390,191 bytes, SHA-256
+  `fb03cb48…e86fa`, only INTERNET/ACCESS_NETWORK_STATE/CAMERA/RECORD_AUDIO requested);
+  JVM tests 29 passed + 1 opt-in live skipped, live contract 1/1 passed against isolated
+  `uvicorn`, lint 0 errors/11 warnings (10 pinned-dependency updates, 1 documented
+  cleartext HTTP for local LAN dev). **No emulator or physical phone UI/camera/mic/
+  speaker run** (no system image installed); OCR/ASR/TTS/memory model calls are
+  MockWebServer contract-tested only; backend unchanged (SQLite), real user
+  visual-memory store untouched (`documentation/phase_11_android_client.md`)
+- Next: Phase 12 — System integration
 
 ## Development workflow
 
@@ -171,7 +187,7 @@ curl http://127.0.0.1:8000/health
 8. Personal AI brain: LLM, context manager, decision engine, tool router — done for local Python library (lexicon-first Bengali; deterministic grounded replies; 0.8B chat limits measured)
 9. Backend server: REST + WebSocket, auth, queues, monitoring — done (Phase 10 adds chat/job persistence; LAN/TLS hardening in Phase 14)
 10. Database and storage: schema, migrations, backup, retention — done (SQLite + Alembic, backups/restore, retention, CLI, quota; LAN/TLS/encryption in Phase 14)
-11. Android client: Kotlin, Compose, CameraX, audio
+11. Android client: Kotlin, Compose, CameraX, audio — done for build/JVM tests/lint + live backend contract; device runtime UI test pending (LAN/TLS in Phase 14)
 12. System integration
 13. Real-time performance optimization (measured)
 14. Privacy and security

@@ -22,6 +22,21 @@ Dataset build/fetch/audit CLIs are in `ai-research/preprocessing/` — see its R
 - Query-string WebSocket tokens are redacted from uvicorn logs; prefer the
   `Authorization: Bearer` or `X-API-Token` header when possible.
 
+## Android client build/evaluation (Phase 11)
+
+The client lives in `android-app/` (see `android-app/README.md`). Build/test/lint with
+JDK 17 and `ANDROID_HOME=$HOME/Android/Sdk`:
+
+```bash
+cd android-app && ./gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon
+```
+
+The reproducible host verification (Gradle build/tests/lint + opt-in live contract test
+against an isolated loopback backend with generated token/data, artifacts preserved under
+`/mnt/supervision-ai/experiments/phase11/`) is
+`uv run python ai-research/evaluation/run_phase11_android_client_check.py --out-dir
+/mnt/supervision-ai/experiments/phase11`. No emulator/device is started.
+
 ## Local database/storage operations (Phase 10)
 
 The operator CLI lives in `backend/database/` and is run with `uv run python -m

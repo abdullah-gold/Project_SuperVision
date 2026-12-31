@@ -8,7 +8,7 @@ lives here in git; large data and weights stay on the NVMe disk under
 |---|---|
 | `preprocessing/` | Manifest schema, hashing, audits, dataset builders/fetchers (see its README) |
 | `training/` | Fine-tuning scripts and training configs (Phase 3+: `finetune_yolo_coco128.py`) |
-| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4); `run_asr_eval.py` + `analyze_phase5_results.py` (Phase 5); `run_tts_eval.py` + `run_tts_roundtrip.py` + `analyze_phase6_results.py` (Phase 6); `run_visual_memory_eval.py` + `analyze_phase7_results.py` (Phase 7); `run_brain_eval.py` + `analyze_phase8_results.py` (Phase 8); `run_phase9_server_eval.py` + `analyze_phase9_results.py` (Phase 9); `run_phase10_database_storage_eval.py` + `analyze_phase10_results.py` (Phase 10) |
+| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4); `run_asr_eval.py` + `analyze_phase5_results.py` (Phase 5); `run_tts_eval.py` + `run_tts_roundtrip.py` + `analyze_phase6_results.py` (Phase 6); `run_visual_memory_eval.py` + `analyze_phase7_results.py` (Phase 7); `run_brain_eval.py` + `analyze_phase8_results.py` (Phase 8); `run_phase9_server_eval.py` + `analyze_phase9_results.py` (Phase 9); `run_phase10_database_storage_eval.py` + `analyze_phase10_results.py` (Phase 10); `run_phase11_android_client_check.py` (Phase 11: Gradle build/JVM/lint + isolated live backend contract check) |
 | `tracking/` | ByteTrack wrapper, IoU/centroid baselines, CLEAR-MOT metrics, `AlertGate` (Phase 3) |
 | `experiments/` | Run logs and notes for individual experiments (not bulk checkpoints) |
 | `notebooks/` | Exploratory notebooks only; reproducible code moves into scripts (`phase3_computer_vision_eval.ipynb`, `phase4_ocr_eval.ipynb`, `phase5_asr_eval.ipynb`, `phase6_tts_eval.ipynb`, `phase7_visual_memory_eval.ipynb`, `phase8_brain_eval.ipynb`, `phase9_backend_server_eval.ipynb`, `phase10_database_storage_eval.ipynb`) |
@@ -52,3 +52,10 @@ Rules:
   independent analyzer re-verifies counts/latency/signature/code hash, SQLite integrity/
   counts, backup manifests/hashes, restore/retention/quota disk facts, server logs,
   secrets and the real-user-store fingerprint (92/92 cases, 0 verification errors).
+  Phase 11 Android verification runs the Gradle wrapper (`assembleDebug`,
+  `testDebugUnitTest`, `lintDebug`) and an opt-in JVM contract test against an isolated
+  loopback `uvicorn` with generated token/data under
+  `/mnt/supervision-ai/experiments/phase11/`; artifacts (APK, JUnit XML, lint reports,
+  logs, summary) are preserved there, no cloud call/download occurs, and the real user
+  visual-memory store fingerprint is unchanged. It does not run an emulator/device, so
+  CameraX/mic/speaker/Compose runtime behavior is not covered.

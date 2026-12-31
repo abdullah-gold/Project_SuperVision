@@ -121,7 +121,27 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   independent on-disk verification 0 errors/warnings; real user visual-memory store
   unchanged/absent; no Android/LAN/TLS/encryption-at-rest yet (see
   `documentation/phase_10_database_storage.md`)
-- **Next:** Phase 11 — Android client (Kotlin, Jetpack Compose, CameraX, audio)
+- **Phase 11 — Android client:** Bengali-first Compose app under `android-app/` (Kotlin
+  `2.1.10`, AGP `8.9.3`, Gradle `8.11.1`, compile/target SDK 35, minSdk 26, CameraX
+  `1.4.1`, OkHttp `4.12.0`; app id `com.supervision.ai`, version `0.1.0`). CameraX
+  JPEG capture → multipart `/api/v1/ocr` + `/api/v1/jobs/{id}` polling; **Save to
+  memory** confirmation dialog → `/api/v1/memory/observations` with `confirm=true`;
+  authenticated `/ws/chat` (bearer header, bounded reconnect) with REST `/api/v1/chat`
+  fallback and persisted session history; 16 kHz mono PCM16 WAV mic recording (max
+  30 s) → `/api/v1/asr`; TTS `/api/v1/tts` base64 WAV playback via `MediaPlayer`;
+  metadata-only memory list/search/delete; Settings stores URL/token privately
+  (`allowBackup=false`, data-extraction exclusions) and tests `/health` +
+  `/api/v1/status`; token never logged/placed in URLs/saved state; cleartext HTTP for
+  trusted local LAN dev only (TLS in Phase 14). Verification: **29 JVM unit/MockWebServer
+  tests passed (+1 opt-in live test skipped)**, **1/1 live local-backend contract test
+  passed** (health/status/auth rejection/REST chat+history/WS chat), Android lint 0
+  errors/11 warnings (pinned dependency updates + documented cleartext), debug APK
+  built (`19,390,191` bytes) with only network/camera/mic permissions, real user
+  visual-memory store untouched. **No emulator or physical-phone runtime UI/camera/mic/
+  speaker test was performed** (system image not installed); OCR/ASR/TTS/memory model
+  calls were MockWebServer-tested only; backend remains on SQLite (see
+  `documentation/phase_11_android_client.md`, `android-app/README.md`)
+- **Next:** Phase 12 — System integration
 
 ## Hardware constraints (verified)
 
@@ -229,4 +249,8 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 - `documentation/phase_10_database_storage.md` — SQLite schema/Alembic migrations,
   persisted chat/job history, restart recovery, storage layout/quota, local backups and
   restore, retention/confirmation gates, CLI, live evaluation results and limitations
+- `documentation/phase_11_android_client.md` — Android client screens/contracts,
+  source layout, privacy/URL validation, JVM tests, live local-backend contract run,
+  debug APK metadata, and explicit device/emulator runtime limits
+- `android-app/README.md` — Android build/install/connect instructions and client notes
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

@@ -8,8 +8,9 @@ event loop. Phase 10 adds a local SQLite app database (`<data_dir>/storage/datab
 supervision.db`, embedded Alembic migrations `0001_initial` → `0002_audit`) persisting
 chat history, job snapshots, settings and audit events under `<data_dir>/storage`, plus
 local backups/retention/quota; the user-controlled visual-memory store remains separate
-and is never created just by starting the app. No Android/LAN/TLS hardening yet
-(Phase 11/14).
+and is never created just by starting the app. Phase 11 adds the Android client under
+`android-app/` (see `android-app/README.md`) consuming these REST/WebSocket contracts;
+LAN/TLS hardening is Phase 14. The backend itself is unchanged in Phase 11.
 
 | Path | Responsibility | Phase |
 |---|---|---|

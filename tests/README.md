@@ -45,6 +45,16 @@ temporary dirs. The real live database/CLI/Alembic evaluation lives in
 `/mnt/supervision-ai/experiments/phase10/` (never committed). Visual-memory tests in unit
 suites use a deterministic fake embedder plus the existing local CLIP smoke test.
 
+The Phase 11 Android client has its own JVM test suite under `android-app/app/src/test/`
+(not run by pytest): `ApiClientTest`, `ChatSocketTest`, `ModelsTest`, `WavFormatTest`,
+`FormatsTest` use JUnit 4 + OkHttp MockWebServer/offline fakes, never a real server or
+network. `LiveBackendContractTest` is opt-in and skipped unless `SUPERVISION_LIVE_URL`
+and `SUPERVISION_LIVE_TOKEN` are set; the real local-backend contract run lives in
+`ai-research/evaluation/run_phase11_android_client_check.py` with artifacts under
+`/mnt/supervision-ai/experiments/phase11/`. No Android emulator/device test exists yet.
+Run it from `android-app/` with JDK 17 and `ANDROID_HOME`:
+`./gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon`.
+
 Useful commands:
 
 ```bash

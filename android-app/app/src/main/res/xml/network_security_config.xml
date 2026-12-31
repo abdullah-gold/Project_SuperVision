@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Local Wi-Fi/LAN deployment uses plain HTTP to a trusted local PC during development.
+     TLS/reverse-proxy hardening is planned for Phase 14. No cloud endpoints are configured. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

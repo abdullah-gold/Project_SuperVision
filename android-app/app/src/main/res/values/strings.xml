@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">সুপার ভিশন এআই</string>
+    <string name="tab_camera">ক্যামেরা</string>
+    <string name="tab_chat">চ্যাট</string>
+    <string name="tab_memory">স্মৃতি</string>
+    <string name="tab_settings">সেটিংস</string>
+
+    <string name="conn_connected">সংযুক্ত</string>
+    <string name="conn_connecting">সংযোগ হচ্ছে…</string>
+    <string name="conn_disconnected">বিচ্ছিন্ন</string>
+    <string name="reconnect">পুনরায় সংযোগ</string>
+
+    <string name="camera_permission_title">ক্যামেরার অনুমতি দরকার</string>
+    <string name="camera_permission_body">ছবি তুলতে ক্যামেরার অনুমতি দিন।</string>
+    <string name="grant_permission">অনুমতি দিন</string>
+    <string name="camera_unavailable">ক্যামেরা চালু করা যায়নি</string>
+    <string name="capture_read">ছবি তুলুন ও লেখা পড়ুন</string>
+    <string name="capturing">ছবি প্রক্রিয়া হচ্ছে…</string>
+    <string name="ocr_empty">এই ছবিতে কোনো লেখা পাওয়া যায়নি।</string>
+    <string name="ocr_result_title">OCR ফলাফল</string>
+    <string name="ocr_engine">ইঞ্জিন</string>
+    <string name="ocr_confidence">আত্মবিশ্বাস</string>
+    <string name="ocr_latency">সময়</string>
+    <string name="save_to_memory">স্মৃতিতে রাখুন</string>
+    <string name="save_dialog_title">স্মৃতিতে সংরক্ষণ</string>
+    <string name="save_dialog_body">শুধু নির্বাচিত ছবিই সংরক্ষিত হবে (প্রতিটি ফ্রেম নয়)।</string>
+    <string name="confidence_label">আত্মবিশ্বাস</string>
+    <string name="description_label">বর্ণনা (ঐচ্ছিক)</string>
+    <string name="cancel">বাতিল</string>
+    <string name="save">সংরক্ষণ</string>
+    <string name="saved_ok">স্মৃতিতে সংরক্ষিত হয়েছে</string>
+    <string name="camera_hint">ছবি তুললে PC-তে OCR চলবে; ছবি কখনো ক্লাউডে যাবে না।</string>
+
+    <string name="chat_input_hint">বাংলা বা ইংরেজিতে লিখুন…</string>
+    <string name="send">পাঠান</string>
+    <string name="record_start">ভয়েস রেকর্ড করুন</string>
+    <string name="record_stop">রেকর্ডিং বন্ধ করুন</string>
+    <string name="recording">শোনা হচ্ছে…</string>
+    <string name="transcribing">লেখায় রূপান্তর হচ্ছে…</string>
+    <string name="thinking">উত্তর তৈরি হচ্ছে…</string>
+    <string name="speak">উচ্চারণ শুনুন</string>
+    <string name="tts_loading">অডিও তৈরি হচ্ছে…</string>
+    <string name="stop_speech">থামান</string>
+    <string name="chat_empty">কথোপকথন শুরু করুন।</string>
+    <string name="retry">আবার চেষ্টা</string>
+    <string name="mic_permission_body">ভয়েস ইনপুটের জন্য মাইক্রোফোনের অনুমতি দিন।</string>
+
+    <string name="memory_title">সংরক্ষিত স্মৃতি</string>
+    <string name="memory_empty">এখনো কোনো স্মৃতি সংরক্ষিত নেই।</string>
+    <string name="memory_search_hint">ইংরেজি কীওয়ার্ড দিয়ে খুঁজুন…</string>
+    <string name="search">খুঁজুন</string>
+    <string name="refresh">রিফ্রেশ</string>
+    <string name="delete">মুছুন</string>
+    <string name="delete_confirm_title">স্মৃতি মুছবেন?</string>
+    <string name="delete_confirm_body">এই সংরক্ষিত ছবি ও তথ্য স্থায়ীভাবে মুছে যাবে।</string>
+    <string name="deleted_ok">স্মৃতি মুছে ফেলা হয়েছে</string>
+    <string name="confidence_short">আত্মবিশ্বাস</string>
+    <string name="score_label">মিল</string>
+    <string name="uncertain">অনিশ্চিত</string>
+    <string name="memory_bengali_note">টেক্সট সার্চ CLIP ইংরেজিতে করে; বাংলা প্রশ্ন চ্যাটে করুন।</string>
+    <string name="search_results">সার্চ ফলাফল</string>
+    <string name="stats_label">মোট স্মৃতি</string>
+    <string name="no_description">কোনো বর্ণনা নেই</string>
+    <string name="observed_at">সময়</string>
+
+    <string name="settings_title">সার্ভার সংযোগ</string>
+    <string name="server_url_label">সার্ভার URL</string>
+    <string name="url_hint">যেমন http://192.168.0.10:8000</string>
+    <string name="api_token_label">API টোকেন</string>
+    <string name="api_token_hint">টোকেন (গোপন রাখুন)</string>
+    <string name="save_and_test">সংরক্ষণ ও পরীক্ষা</string>
+    <string name="testing">পরীক্ষা হচ্ছে…</string>
+    <string name="connection_ok">সার্ভারের সাথে সংযুক্ত</string>
+    <string name="connection_failed">সংযোগ ব্যর্থ</string>
+    <string name="server_info">সার্ভার তথ্য</string>
+    <string name="version_label">সংস্করণ</string>
+    <string name="db_label">ডাটাবেস</string>
+    <string name="queue_label">সার্ভিস সারি</string>
+    <string name="services_label">লোড হওয়া সার্ভিস</string>
+    <string name="privacy_title">গোপনীয়তা</string>
+    <string name="privacy_body">অ্যাপটি শুধু আপনার লোকাল PC সার্ভারের সাথে কথা বলে। ছবি/অডিও ক্লাউডে পাঠানো হয় না। টোকেন এই ডিভাইসে প্রাইভেট স্টোরেজে রাখা হয় এবং লগে লেখা হয় না।</string>
+    <string name="clear_token">টোকেন মুছুন</string>
+    <string name="ws_connect">রিয়েলটাইম সংযোগ</string>
+    <string name="error_prefix">ত্রুটি</string>
+    <string name="session_label">সেশন</string>
+    <string name="close">বন্ধ করুন</string>
+</resources>
