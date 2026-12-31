@@ -11,6 +11,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
 from backend.schemas import ChatRequest
+from backend.security import record_security_audit
 from backend.services.errors import QueueClosedError, QueueFullError, TaskError
 from backend.services.runner import submit_and_wait
 from backend.services.tasks import chat_task
@@ -50,14 +51,30 @@ async def ws_chat(websocket: WebSocket) -> None:
     """
     settings = websocket.app.state.settings
     auth = authenticate_websocket(websocket)
+    host = client_host(websocket)
     if not auth.allowed:
         # Reject during the handshake; the reason never echoes the presented token.
+        record_security_audit(
+            websocket.app.state,
+            "security.auth_failed",
+            client_host=host,
+            detail={"reason": auth.reason, "surface": "ws", "path": "/ws/chat"},
+        )
         await websocket.close(code=1008, reason=auth.reason)
         return
     limiter = websocket.app.state.rate_limiter
-    host = client_host(websocket)
-    allowed, _retry_after = limiter.check(f"ws:{host}")
+    allowed, retry_after = limiter.check(f"ws:{host}")
     if not allowed:
+        record_security_audit(
+            websocket.app.state,
+            "security.rate_limited",
+            client_host=host,
+            detail={
+                "surface": "ws_connect",
+                "path": "/ws/chat",
+                "retry_after_s": round(retry_after, 1),
+            },
+        )
         await websocket.close(code=1008, reason="rate_limited")
         return
 
@@ -89,6 +106,23 @@ async def ws_chat(websocket: WebSocket) -> None:
                     _error("message_too_large", "Message exceeds the maximum size.")
                 )
                 await websocket.close(code=1009, reason="message too large")
+                break
+            message_allowed, message_retry = limiter.check(f"ws-msg:{host}")
+            if not message_allowed:
+                record_security_audit(
+                    websocket.app.state,
+                    "security.rate_limited",
+                    client_host=host,
+                    detail={
+                        "surface": "ws_message",
+                        "path": "/ws/chat",
+                        "retry_after_s": round(message_retry, 1),
+                    },
+                )
+                await websocket.send_json(
+                    _error("rate_limited", "Too many messages; retry later.")
+                )
+                await websocket.close(code=1008, reason="rate_limited")
                 break
             monitor.ws_message()
             try:

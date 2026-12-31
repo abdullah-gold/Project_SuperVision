@@ -19,6 +19,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from backend.api import chat as chat_api
 from backend.api import jobs as jobs_api
@@ -32,10 +33,13 @@ from backend.core.config import Settings, get_settings
 from backend.database import Database, StorageManager
 from backend.schemas import HealthResponse
 from backend.security import (
+    SECURITY_AUDIT_LIMIT,
+    SECURITY_AUDIT_WINDOW_S,
     SlidingWindowRateLimiter,
     evaluate_auth,
     install_log_redaction,
     is_loopback_host,
+    record_security_audit,
 )
 from backend.services.monitor import Monitor
 from backend.services.queue import JobQueue
@@ -44,6 +48,85 @@ from backend.services.registry import ServiceRegistry
 logger = logging.getLogger("supervision.server")
 
 PROTECTED_PREFIX = "/api/v1"
+
+
+BODY_TOO_LARGE_DETAIL = {
+    "code": "request_too_large",
+    "message": "Request body exceeds the upload size limit.",
+}
+
+
+class _BodySizeLimitMiddleware:
+    """Buffer request bodies up to a hard cap before the app parses them.
+
+    Sits inside the auth/rate-limit guard so unauthenticated clients are rejected
+    first. Handles chunked bodies without a declared Content-Length, which the outer
+    guard's header check cannot see. Oversized bodies receive the same 413 envelope.
+    """
+
+    def __init__(self, app: ASGIApp, *, max_body_bytes: int) -> None:
+        self.app = app
+        self.max_body_bytes = int(max_body_bytes)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope.get("type") != "http" or scope.get("method") not in ("POST", "PUT", "PATCH"):
+            await self.app(scope, receive, send)
+            return
+        received = bytearray()
+        while True:
+            message: Message = await receive()
+            if message.get("type") == "http.disconnect":
+                return
+            if message.get("type") != "http.request":
+                continue
+            received.extend(message.get("body") or b"")
+            if len(received) > self.max_body_bytes:
+                response = JSONResponse(
+                    status_code=413,
+                    content={"detail": BODY_TOO_LARGE_DETAIL},
+                )
+                await response(scope, receive, send)
+                return
+            if not message.get("more_body", False):
+                break
+
+        body = bytes(received)
+        body_sent = False
+
+        async def replay_receive() -> Message:
+            nonlocal body_sent
+            if not body_sent:
+                body_sent = True
+                return {"type": "http.request", "body": body, "more_body": False}
+            return await receive()
+
+        await self.app(scope, replay_receive, send)
+
+
+def _security_headers(response: JSONResponse, *, https: bool) -> JSONResponse:
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Cache-Control", "no-store")
+    if https:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return response
+
+
+def _secret_values(settings: Settings) -> tuple[str, ...]:
+    return tuple(
+        value
+        for value in (
+            settings.api_token,
+            settings.google_cloud_vision_api_key,
+            settings.azure_vision_key,
+            settings.google_cloud_speech_api_key,
+            settings.azure_speech_key,
+            settings.google_cloud_tts_api_key,
+            settings.azure_tts_key,
+        )
+        if value
+    )
 
 
 def create_app(
@@ -57,7 +140,7 @@ def create_app(
 ) -> FastAPI:
     """Build a configured FastAPI app; tests may inject fakes for all collaborators."""
     settings = settings or get_settings()
-    install_log_redaction()
+    install_log_redaction(secrets=_secret_values(settings))
     services = services or ServiceRegistry(settings)
     queue = queue or JobQueue(
         max_workers=int(settings.queue_workers),
@@ -74,6 +157,21 @@ def create_app(
             logger.warning(
                 "server_lan_without_token host=%s: protected routes reject non-loopback "
                 "clients until SUPERVISION_API_TOKEN is configured",
+                settings.host,
+            )
+        if (
+            settings.api_token
+            and len(settings.api_token) < 32
+            and not is_loopback_host(settings.host)
+        ):
+            logger.warning(
+                "weak_api_token length=%s: rotate with scripts/rotate_token.py before LAN use",
+                len(settings.api_token),
+            )
+        if not settings.tls_enabled and not is_loopback_host(settings.host):
+            logger.warning(
+                "server_lan_without_tls host=%s: generate certificates and set "
+                "SUPERVISION_SSL_CERTFILE/SUPERVISION_SSL_KEYFILE",
                 settings.host,
             )
         database_ready = False
@@ -98,12 +196,13 @@ def create_app(
         queue.start()
         logger.info(
             "server_started host=%s port=%s queue_workers=%s queue_max_pending=%s "
-            "token_configured=%s database_ready=%s",
+            "token_configured=%s tls_enabled=%s database_ready=%s",
             settings.host,
             settings.port,
             queue.max_workers,
             queue.max_pending,
             bool(settings.api_token),
+            settings.tls_enabled,
             database_ready,
         )
         try:
@@ -127,9 +226,16 @@ def create_app(
     app.state.rate_limiter = limiter
     app.state.monitor = monitor
     app.state.database = database
+    app.state.security_audit_limiter = SlidingWindowRateLimiter(
+        SECURITY_AUDIT_LIMIT, window_s=SECURITY_AUDIT_WINDOW_S
+    )
 
     max_upload_bytes = int(settings.max_upload_mb) * 1024 * 1024
     max_body_bytes = max_upload_bytes + 1024 * 1024
+    https = settings.tls_enabled
+    # Added before the guard middleware so the guard remains outermost (auth/rate
+    # limit checks happen before any request body is read).
+    app.add_middleware(_BodySizeLimitMiddleware, max_body_bytes=max_body_bytes)
 
     @app.middleware("http")
     async def guard_requests(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -145,6 +251,17 @@ def create_app(
                 allowed, retry_after = limiter.check(host)
                 if not allowed:
                     status_code = 429
+                    record_security_audit(
+                        request.app.state,
+                        "security.rate_limited",
+                        client_host=host,
+                        detail={
+                            "surface": "http",
+                            "method": request.method,
+                            "path": path,
+                            "retry_after_s": round(retry_after, 1),
+                        },
+                    )
                     response = JSONResponse(
                         status_code=429,
                         content={
@@ -156,13 +273,24 @@ def create_app(
                         headers={"Retry-After": str(max(1, int(retry_after + 0.999)))},
                     )
                     response.headers["X-Request-ID"] = request_id
-                    return response
+                    return _security_headers(response, https=https)
                 auth = evaluate_auth(request.headers, settings.api_token, host)
                 if not auth.allowed:
                     status_code = auth.status_code
+                    record_security_audit(
+                        request.app.state,
+                        "security.auth_failed",
+                        client_host=host,
+                        detail={
+                            "reason": auth.reason,
+                            "surface": "http",
+                            "method": request.method,
+                            "path": path,
+                        },
+                    )
                     response = auth_error_response(auth)
                     response.headers["X-Request-ID"] = request_id
-                    return response
+                    return _security_headers(response, https=https)
                 if request.method in ("POST", "PUT", "PATCH"):
                     declared = request.headers.get("content-length")
                     if declared is not None:
@@ -174,19 +302,14 @@ def create_app(
                             status_code = 413
                             response = JSONResponse(
                                 status_code=413,
-                                content={
-                                    "detail": {
-                                        "code": "request_too_large",
-                                        "message": "Request body exceeds the upload size limit.",
-                                    }
-                                },
+                                content={"detail": BODY_TOO_LARGE_DETAIL},
                             )
                             response.headers["X-Request-ID"] = request_id
-                            return response
+                            return _security_headers(response, https=https)
             response = await call_next(request)
             status_code = response.status_code
             response.headers["X-Request-ID"] = request_id
-            return response
+            return _security_headers(response, https=https)
         finally:
             monitor.request_finished(status_code, (time.perf_counter() - started) * 1000.0)
 

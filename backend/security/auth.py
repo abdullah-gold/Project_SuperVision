@@ -20,7 +20,7 @@ import hmac
 import ipaddress
 import logging
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
@@ -43,6 +43,18 @@ AUTH_MESSAGES: dict[str, str] = {
 }
 GENERIC_AUTH_ERROR = "Authentication is required for this route."
 _QUERY_TOKEN_RE = re.compile(r"(?i)([?&]token=)[^&\s\"'<>]+")
+_BEARER_RE = re.compile(r"(?i)(\bbearer\s+)[A-Za-z0-9._~+/=-]{4,}")
+_API_TOKEN_HEADER_RE = re.compile(r"(?i)(\bx-api-token\s*[:=]\s*[\"']?)[^\s,;\"']+")
+_MIN_REDACTED_SECRET_LENGTH = 8
+
+
+def _clean_secrets(secrets: Iterable[str]) -> tuple[str, ...]:
+    values = {
+        str(secret)
+        for secret in secrets
+        if len(str(secret)) >= _MIN_REDACTED_SECRET_LENGTH
+    }
+    return tuple(sorted(values, key=len, reverse=True))
 
 
 def redact_query_token(text: str) -> str:
@@ -50,28 +62,59 @@ def redact_query_token(text: str) -> str:
     return _QUERY_TOKEN_RE.sub(r"\1[REDACTED]", str(text))
 
 
+def redact_sensitive_text(text: str, secrets: Iterable[str] = ()) -> str:
+    """Redact query tokens, bearer/header credentials and known secret values from text."""
+    redacted = redact_query_token(text)
+    redacted = _BEARER_RE.sub(r"\1[REDACTED]", redacted)
+    redacted = _API_TOKEN_HEADER_RE.sub(r"\1[REDACTED]", redacted)
+    for secret in _clean_secrets(secrets):
+        redacted = redacted.replace(secret, "[REDACTED]")
+    return redacted
+
+
 class QueryTokenRedactingFilter(logging.Filter):
-    """Logging filter that redacts query-string API tokens from log records."""
+    """Logging filter that redacts tokens/credentials from log records.
+
+    The historical class name is kept for compatibility; Phase 14 extends it from
+    query-string tokens to ``Authorization: Bearer``/``X-API-Token`` patterns and any
+    explicitly registered secret values (the configured API token and cloud keys).
+    """
+
+    def __init__(self, secrets: Iterable[str] = ()) -> None:
+        super().__init__()
+        self._secrets: tuple[str, ...] = ()
+        self.add_secrets(secrets)
+
+    def add_secrets(self, secrets: Iterable[str]) -> None:
+        merged = set(self._secrets)
+        merged.update(_clean_secrets(secrets))
+        self._secrets = tuple(sorted(merged, key=len, reverse=True))
 
     def filter(self, record: logging.LogRecord) -> bool:
         try:
             message = record.getMessage()
         except Exception:  # noqa: BLE001 - never drop a log record due to formatting
             message = str(record.msg)
-        redacted = redact_query_token(message)
+        redacted = redact_sensitive_text(message, self._secrets)
         if redacted != message:
             record.msg = redacted
             record.args = ()
         return True
 
 
-def install_log_redaction(*logger_names: str) -> None:
-    """Attach the query-token redaction filter to server loggers (idempotent)."""
+def install_log_redaction(*logger_names: str, secrets: Iterable[str] = ()) -> None:
+    """Attach/update the redaction filter on server loggers (idempotent)."""
     targets = logger_names or ("uvicorn", "uvicorn.error", "uvicorn.access", "supervision")
     for name in targets:
         logger = logging.getLogger(name)
-        if not any(isinstance(item, QueryTokenRedactingFilter) for item in logger.filters):
-            logger.addFilter(QueryTokenRedactingFilter())
+        existing = next(
+            (item for item in logger.filters if isinstance(item, QueryTokenRedactingFilter)),
+            None,
+        )
+        if existing is None:
+            logger.addFilter(QueryTokenRedactingFilter(secrets))
+        elif secrets:
+            existing.add_secrets(secrets)
 
 
 def _header(headers: Mapping[str, str], name: str) -> str | None:
@@ -229,5 +272,6 @@ __all__ = [
     "is_loopback_host",
     "public_auth_status",
     "redact_query_token",
+    "redact_sensitive_text",
     "tokens_equal",
 ]

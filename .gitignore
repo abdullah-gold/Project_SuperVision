@@ -8,10 +8,16 @@ __pycache__/
 .mypy_cache/
 .ipynb_checkpoints/
 
-# Secrets / local config
+# Secrets / local config (certs/private keys must never be committed; the public
+# local CA certificate bundled for Android lives at
+# android-app/app/src/main/res/raw/supervision_local_ca.pem)
 .env
 .env.*
 !.env.example
+/certs/
+*.key
+*.csr
+*.srl
 
 # Large data (stored on the SuperVisionAI NVMe partition, symlinked into the project).
 # Root-anchored so `backend/models/` (Python package) is still tracked.

@@ -66,7 +66,7 @@
 
     <string name="settings_title">সার্ভার সংযোগ</string>
     <string name="server_url_label">সার্ভার URL</string>
-    <string name="url_hint">যেমন http://192.168.0.10:8000</string>
+    <string name="url_hint">যেমন https://192.168.0.10:8443</string>
     <string name="api_token_label">API টোকেন</string>
     <string name="api_token_hint">টোকেন (গোপন রাখুন)</string>
     <string name="save_and_test">সংরক্ষণ ও পরীক্ষা</string>
@@ -79,7 +79,7 @@
     <string name="queue_label">সার্ভিস সারি</string>
     <string name="services_label">লোড হওয়া সার্ভিস</string>
     <string name="privacy_title">গোপনীয়তা</string>
-    <string name="privacy_body">অ্যাপটি শুধু আপনার লোকাল PC সার্ভারের সাথে কথা বলে। ছবি/অডিও ক্লাউডে পাঠানো হয় না। টোকেন এই ডিভাইসে প্রাইভেট স্টোরেজে রাখা হয় এবং লগে লেখা হয় না।</string>
+    <string name="privacy_body">অ্যাপটি শুধু আপনার লোকাল PC সার্ভারের সাথে HTTPS/WSS (লোকাল CA) দিয়ে কথা বলে; সাধারণ HTTP বন্ধ। ছবি/অডিও ক্লাউডে পাঠানো হয় না। টোকেন এই ডিভাইসে প্রাইভেট স্টোরেজে রাখা হয় এবং লগে লেখা হয় না।</string>
     <string name="clear_token">টোকেন মুছুন</string>
     <string name="ws_connect">রিয়েলটাইম সংযোগ</string>
     <string name="error_prefix">ত্রুটি</string>

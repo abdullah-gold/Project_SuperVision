@@ -66,7 +66,7 @@
 
     <string name="settings_title">Server connection</string>
     <string name="server_url_label">Server URL</string>
-    <string name="url_hint">e.g. http://192.168.0.10:8000</string>
+    <string name="url_hint">e.g. https://192.168.0.10:8443</string>
     <string name="api_token_label">API token</string>
     <string name="api_token_hint">Token (keep private)</string>
     <string name="save_and_test">Save &amp; test</string>
@@ -79,7 +79,7 @@
     <string name="queue_label">Service queue</string>
     <string name="services_label">Loaded services</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">This app talks only to your local PC server. Images/audio are never sent to the cloud. The token is kept in private device storage and never logged.</string>
+    <string name="privacy_body">This app talks only to your local PC server over HTTPS/WSS with a local CA; cleartext HTTP is blocked. Images/audio are never sent to the cloud. The token is kept in private device storage and never logged.</string>
     <string name="clear_token">Clear token</string>
     <string name="ws_connect">Realtime connection</string>
     <string name="error_prefix">Error</string>

@@ -8,7 +8,8 @@ import java.util.UUID
  * Private device storage for the local server URL, API token and a stable chat session id.
  *
  * The token is kept in app-private SharedPreferences (not world-readable, excluded from
- * backup) and is never written to logs. TLS/token-at-rest hardening is Phase 14 work.
+ * backup) and is never written to logs. Phase 14 requires HTTPS/WSS with the bundled
+ * local CA; cleartext HTTP is blocked by the Android network security config.
  */
 class SettingsStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -38,7 +39,7 @@ class SettingsStore(context: Context) {
     }
 
     companion object {
-        const val DEFAULT_BASE_URL = "http://10.0.2.2:8000"
+        const val DEFAULT_BASE_URL = "https://10.0.2.2:8443"
         private const val PREFS_NAME = "supervision_settings"
         private const val KEY_BASE_URL = "server_url"
         private const val KEY_TOKEN = "api_token"

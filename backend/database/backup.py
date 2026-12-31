@@ -131,11 +131,16 @@ def _sqlite_metadata(path: Path, *, required_tables: set[str] | None = None) -> 
             row = connection.execute("SELECT version_num FROM alembic_version").fetchone()
             revision = str(row[0]) if row else None
         counts: dict[str, int] = {}
-        for table in ("chat_sessions", "chat_messages", "jobs", "app_settings", "observations"):
+        count_queries = {
+            "chat_sessions": "SELECT COUNT(*) FROM chat_sessions",
+            "chat_messages": "SELECT COUNT(*) FROM chat_messages",
+            "jobs": "SELECT COUNT(*) FROM jobs",
+            "app_settings": "SELECT COUNT(*) FROM app_settings",
+            "observations": "SELECT COUNT(*) FROM observations",
+        }
+        for table, query in count_queries.items():
             if table in tables:
-                counts[table] = int(
-                    connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
-                )
+                counts[table] = int(connection.execute(query).fetchone()[0])
         if integrity.lower() != "ok":
             raise BackupError(f"SQLite integrity check failed for {path.name}")
         if required_tables and not required_tables.issubset(set(tables)):

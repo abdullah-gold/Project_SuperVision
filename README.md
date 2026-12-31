@@ -176,7 +176,27 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   GPU peak ~3.3 GiB of 4 GiB with EasyOCR + `qwen3.5:0.8b` resident. `ruff` clean,
   **282 tests passed** (8 new), `scripts/health_check.py` ALL CHECKS PASSED (see
   `documentation/phase_13_performance_optimization.md`)
-- **Next:** Phase 14 — Privacy and security
+- **Phase 14 — Privacy and security:** local-LAN TLS is now live — a locally generated
+  CA/server certificate (`/mnt/supervision-ai/certs`, leaf SANs `127.0.0.1`, `localhost`,
+  `rvx-ar`, `192.168.0.104`; keys mode 600) is served by `scripts/run_server.py`
+  (HTTPS/WSS on `0.0.0.0:8443`; port 8000 closed; invalid/half TLS config fails closed).
+  Android enforces HTTPS/WSS with `cleartextTrafficPermitted="false"`, manifest
+  `usesCleartextTraffic="false"`, the public CA bundled at
+  `res/raw/supervision_local_ca.pem`, default `https://10.0.2.2:8443`, and UI rejection
+  of non-HTTPS or non-local/LAN URLs (`isSecureBaseUrl` + `isLocalBaseUrl`). Backend
+  hardening: security headers (HSTS when TLS), real chunked body-size cap (`413`
+  `request_too_large`), per-message WebSocket rate limit, throttled
+  `security.auth_failed` / `security.rate_limited` audit events (never containing
+  credentials), extended redaction (Bearer/X-API-Token/query token/configured secrets),
+  atomic `scripts/rotate_token.py` (live token rotated; phone must enter the new token),
+  and local `scripts/security_scan.py`. Verification: live HTTPS health/auth/WSS checks
+  passed on loopback and LAN, token absent from log, **291 pytest passed** (9 new),
+  `ruff` clean, Android build/test/lint successful (31 tests: 30 passed, 1 opt-in
+  skipped; 0 lint errors), security scan ALL CHECKS PASSED; the 2 existing visual-memory
+  observations were unchanged. **Pending:** new APK was built but not installed (phone
+  was not attached over USB); UFW rules documented but not applied; `pip-audit`/`bandit`
+  not installed. See `documentation/phase_14_privacy_security.md`
+- **Next:** Phase 15 — Testing and validation
 
 ## Hardware constraints (verified)
 
@@ -239,14 +259,20 @@ uv run python scripts/health_check.py
 # 2. Unit tests
 uv run pytest
 
-# 3. Start the local server (localhost only by default)
-./scripts/run_server.sh
-# or: uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000
+# 3. Local TLS certs (once; reuses CA, refreshes leaf + Android raw CA)
+./scripts/generate_tls_certs.sh --lan-ip 192.168.0.104
+#    Set SUPERVISION_PORT=8443 plus SUPERVISION_SSL_CERTFILE/KEYFILE in .env (mode 600).
 
-# 4. Check public health (protected /api/v1/* and /ws/chat require
-#    SUPERVISION_API_TOKEN when set, or loopback when token is empty)
-curl http://127.0.0.1:8000/health
-curl -H "Authorization: Bearer $SUPERVISION_API_TOKEN" http://127.0.0.1:8000/api/v1/status
+# 4. Start the local server (HTTPS/WSS when TLS paths are set; loopback HTTP if empty)
+./scripts/run_server.sh
+
+# 5. Check public health and authenticated status
+curl --cacert /mnt/supervision-ai/certs/ca.crt https://127.0.0.1:8443/health
+curl --cacert /mnt/supervision-ai/certs/ca.crt \
+  -H "Authorization: Bearer $SUPERVISION_API_TOKEN" https://127.0.0.1:8443/api/v1/status
+
+# Security hygiene scan (env perms/secrets, TLS chain, Android cleartext, deps, ruff S)
+.venv/bin/python scripts/security_scan.py
 ```
 
 ## Storage
@@ -287,5 +313,12 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 - `documentation/phase_11_android_client.md` — Android client screens/contracts,
   source layout, privacy/URL validation, JVM tests, live local-backend contract run,
   debug APK metadata, and explicit device/emulator runtime limits
+- `documentation/phase_12_system_integration.md` — PC preflight + real Galaxy S21+
+  device session, audio-route follow-up, open device caveats
+- `documentation/phase_13_performance_optimization.md` — measured OCR GPU/JPEG-draft
+  optimization (4.4× warm OCR e2e), benchmark tables and limits
+- `documentation/phase_14_privacy_security.md` — local-CA HTTPS/WSS, Android cleartext
+  block + local-only URL policy, security headers/body/WS/audit/redaction hardening,
+  token rotation, security scan, verification results and pending items
 - `android-app/README.md` — Android build/install/connect instructions and client notes
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

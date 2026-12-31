@@ -11,10 +11,13 @@ data class ConnectionConfig(
 }
 
 /**
- * Normalize a server origin: trim, default to http, and require an http/https origin
- * with no path, query, fragment or embedded credentials. Paths such as `/api` are
- * rejected because every client route is appended to the origin; failing closed keeps
- * an accidental proxy path or pasted token out of request URLs.
+ * Normalize a server origin: trim, default to https (Phase 14 TLS), and require an
+ * http/https origin with no path, query, fragment or embedded credentials. Paths such as
+ * `/api` are rejected because every client route is appended to the origin; failing
+ * closed keeps an accidental proxy path or pasted token out of request URLs.
+ *
+ * The Android network security config forbids cleartext traffic at runtime; the UI
+ * additionally requires HTTPS via [isSecureBaseUrl].
  */
 fun normalizeBaseUrl(raw: String): String {
     var value = raw.trim()
@@ -22,7 +25,7 @@ fun normalizeBaseUrl(raw: String): String {
     if (!value.startsWith("http://", ignoreCase = true) &&
         !value.startsWith("https://", ignoreCase = true)
     ) {
-        value = "http://$value"
+        value = "https://$value"
     }
     return try {
         val uri = URI(value)
@@ -45,6 +48,51 @@ fun normalizeBaseUrl(raw: String): String {
     } catch (_: Exception) {
         ""
     }
+}
+
+/** True only for an HTTPS origin; Phase 14 requires TLS for every server connection. */
+fun isSecureBaseUrl(raw: String): Boolean =
+    normalizeBaseUrl(raw).startsWith("https://")
+
+/**
+ * True only for loopback/LAN origins (private IPv4 ranges, IPv6 loopback/ULA/link-local,
+ * `.local`/`.lan`/`.home`/`.internal` names or single-label LAN hostnames). Public internet
+ * endpoints are rejected so private camera/mic/chat data stays on the local network.
+ */
+fun isLocalBaseUrl(raw: String): Boolean {
+    val base = normalizeBaseUrl(raw)
+    if (base.isEmpty()) return false
+    val host = try {
+        URI(base).host?.lowercase()?.removePrefix("[")?.removeSuffix("]")
+    } catch (_: Exception) {
+        null
+    } ?: return false
+    if (host == "localhost" || host.endsWith(".localhost") ||
+        host.endsWith(".local") || host.endsWith(".lan") ||
+        host.endsWith(".home") || host.endsWith(".internal")
+    ) {
+        return true
+    }
+    val octets = host.split(".")
+    if (octets.size == 4 && octets.all { part ->
+            part.isNotEmpty() && part.length <= 3 && part.all(Char::isDigit) &&
+                part.toInt() in 0..255
+        }
+    ) {
+        val first = octets[0].toInt()
+        val second = octets[1].toInt()
+        return first == 127 || first == 10 ||
+            (first == 192 && second == 168) ||
+            (first == 172 && second in 16..31) ||
+            (first == 169 && second == 254) ||
+            (first == 100 && second in 64..127)
+    }
+    if (host.contains(":")) {
+        return host == "::1" || host.startsWith("fc") ||
+            host.startsWith("fd") || host.startsWith("fe80:")
+    }
+    // Single-label LAN hostnames such as "rvx-ar"; dotted public domains are rejected.
+    return !host.contains(".")
 }
 
 /** Build the authenticated WebSocket URL for the local chat socket. */

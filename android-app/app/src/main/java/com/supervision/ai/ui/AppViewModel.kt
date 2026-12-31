@@ -15,6 +15,8 @@ import com.supervision.ai.data.Observation
 import com.supervision.ai.data.ServerStatus
 import com.supervision.ai.data.SettingsStore
 import com.supervision.ai.data.SocketState
+import com.supervision.ai.data.isLocalBaseUrl
+import com.supervision.ai.data.isSecureBaseUrl
 import com.supervision.ai.data.normalizeBaseUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -208,6 +210,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val candidate = ConnectionConfig(baseUrl = url.trim(), token = token.trim())
         if (normalizeBaseUrl(candidate.baseUrl).isEmpty()) {
             _settings.update { it.copy(testing = false, error = "Server URL is invalid.") }
+            return
+        }
+        if (!isSecureBaseUrl(candidate.baseUrl)) {
+            _settings.update {
+                it.copy(testing = false, error = "HTTPS (TLS) is required for the server URL.")
+            }
+            return
+        }
+        if (!isLocalBaseUrl(candidate.baseUrl)) {
+            _settings.update {
+                it.copy(testing = false, error = "Only local/LAN server addresses are allowed.")
+            }
             return
         }
         val previous = _config.value

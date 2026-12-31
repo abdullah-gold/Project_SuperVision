@@ -9,11 +9,15 @@ supervision.db`, embedded Alembic migrations `0001_initial` → `0002_audit`) pe
 chat history, job snapshots, settings and audit events under `<data_dir>/storage`, plus
 local backups/retention/quota; the user-controlled visual-memory store remains separate
 and is never created just by starting the app. Phase 11 adds the Android client under
-`android-app/` (see `android-app/README.md`) consuming these REST/WebSocket contracts;
-LAN/TLS hardening is Phase 14. The backend itself is unchanged in Phase 11.
+`android-app/` (see `android-app/README.md`) consuming these REST/WebSocket contracts.
 Phase 13 adds measured OCR performance defaults: EasyOCR runs on CUDA when available with
 automatic CPU fallback on CUDA out-of-memory (`ocr_gpu=True`), and OCR uploads decode large
 JPEGs with PIL draft DCT scaling down to `ocr_max_side` before OCR (`ocr_jpeg_draft=True`).
+Phase 14 adds local-LAN TLS (`SUPERVISION_SSL_CERTFILE`/`SUPERVISION_SSL_KEYFILE`, served by
+`scripts/run_server.py`; fail-closed validation), security response headers (HSTS when TLS),
+a buffered chunked-body cap (413), per-message WebSocket rate limiting, throttled secret-free
+`security.auth_failed`/`security.rate_limited` audit events, extended log redaction, and
+atomic local token rotation helpers (`backend/security/`).
 
 | Path | Responsibility | Phase |
 |---|---|---|
@@ -92,6 +96,18 @@ JPEGs with PIL draft DCT scaling down to `ocr_max_side` before OCR (`ocr_jpeg_dr
   visual-prune confirmation refusal exiting 2. The real user visual-memory store is never
   created by layout/DB/CLI/tests; DB/backups are plaintext local files (tamper-evident,
   not encrypted or replicated).
+
+- **Privacy/security hardening (Phase 14):** `backend/security/auth.py` redacts
+  `?token=`, `Authorization: Bearer …`, `X-API-Token: …` and configured secrets from logs;
+  `backend/security/tls.py` validates cert/key pairs on startup; `backend/security/tokens.py`
+  rotates `SUPERVISION_API_TOKEN` atomically (mode 0600, sanitized metadata only);
+  `backend/security/audit.py` records throttled `security.auth_failed`/`security.rate_limited`
+  events without presented credentials. `backend/main.py` applies
+  `X-Content-Type-Options`/`X-Frame-Options`/`Referrer-Policy`/`Cache-Control` (and HSTS when
+  TLS is configured) to every response, caps chunked bodies with an inner ASGI middleware,
+  and audits HTTP/WS failures; `backend/api/ws.py` also limits per-connection message rate.
+  `scripts/security_scan.py` checks env modes, tracked-secret absence, TLS chain, Android
+  cleartext config, `uv pip check` and Ruff `S` rules.
 
 Rules of thumb: keep inference out of request handlers (use the queue/workers),
 lazy-load models, never log secrets or private user data, and prefer deterministic CV

@@ -296,6 +296,8 @@ def build_harness(
     settings_kwargs: dict[str, Any] = {
         "data_dir": base_dir / "data",
         "api_token": api_token,
+        "ssl_certfile": "",
+        "ssl_keyfile": "",
         "monitor_gpu_enabled": True,
         "gpu_monitor_cache_s": 60.0,
         "queue_workers": 1,

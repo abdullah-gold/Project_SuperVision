@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Local Wi-Fi/LAN deployment uses plain HTTP to a trusted local PC during development.
-     TLS/reverse-proxy hardening is planned for Phase 14. No cloud endpoints are configured. -->
+<!-- Phase 14: local-LAN TLS only. Cleartext HTTP is forbidden app-wide; the app
+     trusts the system CAs plus the public Super Vision AI local CA bundled at
+     res/raw/supervision_local_ca.pem (the matching CA private key never leaves the PC).
+     No cloud endpoints are configured. -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="true">
+    <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
+            <certificates src="@raw/supervision_local_ca" />
         </trust-anchors>
     </base-config>
 </network-security-config>

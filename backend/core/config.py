@@ -28,6 +28,10 @@ class Settings(BaseSettings):
 
     host: str = "127.0.0.1"
     port: int = 8000
+    # Phase 14 local LAN TLS: set both paths to serve HTTPS/WSS. Leave both empty
+    # for loopback-only HTTP development. Generate certs with scripts/generate_tls_certs.sh.
+    ssl_certfile: str = ""
+    ssl_keyfile: str = ""
 
     # Long random string, required before exposing the server on the LAN.
     api_token: str = ""
@@ -112,6 +116,10 @@ class Settings(BaseSettings):
     llm_max_prompt_tokens: int = 1536
     llm_visual_ttl_s: float = 300.0
     brain_max_history_turns: int = 40
+
+    @property
+    def tls_enabled(self) -> bool:
+        return bool(self.ssl_certfile.strip() and self.ssl_keyfile.strip())
 
     @property
     def models_dir(self) -> Path:

@@ -103,7 +103,7 @@ class Monitor:
         try:
             completed = subprocess.run(
                 [
-                    "nvidia-smi",
+                    "/usr/bin/nvidia-smi",
                     "--query-gpu=name,memory.used,memory.total,utilization.gpu",
                     "--format=csv,noheader,nounits",
                 ],

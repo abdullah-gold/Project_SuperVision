@@ -2,9 +2,10 @@
 
 Bengali-first Android client for the local **Super Vision AI** PC server. The phone is
 only the camera, microphone, speaker and UI: OCR, ASR, TTS, chat, visual memory and all
-AI inference stay on the Ubuntu PC and are reached over authenticated local HTTP and
-WebSocket. No cloud endpoint is configured and no image/audio is sent anywhere except
-the server URL the user enters.
+AI inference stay on the Ubuntu PC and are reached over authenticated local HTTPS and
+WSS (TLS, with the public local CA bundled in the app as of Phase 14). No cloud endpoint
+is configured, cleartext HTTP is blocked, and no image/audio is sent anywhere except the
+local/LAN server URL the user enters.
 
 ## Stack
 
@@ -33,16 +34,25 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk` and is not tra
 
 ## Connect the phone
 
-1. Start the PC server on the same trusted Wi-Fi/LAN. For a physical phone the server
-   must listen on a LAN-reachable address, for example
-   `SUPERVISION_HOST=0.0.0.0 ./scripts/run_server.sh`, with a firewall restricting port
-   8000 to the local network. **LAN/TLS hardening is Phase 14**; until then plain HTTP
-   carries the token and media, so use only a trusted local network and never expose
-   the port to the internet.
-2. Put the PC's LAN IP and the API token from `.env` into the app's **Settings** tab:
-   `http://<PC-LAN-IP>:8000` (an emulator can use the default
-   `http://10.0.2.2:8000`), then tap **Save & test**. `/health` is public; the test
-   also calls `/api/v1/status` with `Authorization: Bearer <token>`.
+1. Generate the local CA/server certificate once on the PC (re-run when the LAN IP
+   changes; `--force-ca` requires rebuilding this APK because the bundled public CA
+   changes):
+   `./scripts/generate_tls_certs.sh --lan-ip <PC-LAN-IP>`. It writes
+   `/mnt/supervision-ai/certs/{ca,server}.crt` + keys (mode 600) and copies only the
+   public CA to `app/src/main/res/raw/supervision_local_ca.pem`. Set
+   `SUPERVISION_PORT=8443`, `SUPERVISION_SSL_CERTFILE=/mnt/supervision-ai/certs/server.crt`,
+   `SUPERVISION_SSL_KEYFILE=/mnt/supervision-ai/certs/server.key` in `.env`, then start the
+   PC server on the same trusted Wi-Fi/LAN:
+   `SUPERVISION_HOST=0.0.0.0 ./scripts/run_server.sh`. Never expose port 8443 to the
+   internet; a firewall restricting it to the LAN is recommended (see
+   `../documentation/phase_14_privacy_security.md`; UFW was not applied automatically).
+2. Put the PC's LAN IP and the current API token from `.env` into the app's **Settings**
+   tab: `https://<PC-LAN-IP>:8443` (an emulator can use the default
+   `https://10.0.2.2:8443`), then tap **Save & test**. `/health` is public; the test
+   also calls `/api/v1/status` with `Authorization: Bearer <token>`. The UI rejects
+   non-HTTPS URLs and non-local/LAN hosts (only loopback, private IPv4/IPv6, `.local`/
+   `.lan`/`.home`/`.internal` or single-label LAN hostnames are accepted). The live token
+   was rotated in Phase 14 — update the token in Settings before testing.
 3. The app never prints or logs the token or puts it in a WebSocket URL. It is stored
    in app-private SharedPreferences, excluded from Android backup (`allowBackup=false`),
    and is never placed in saved-instance-state state.
@@ -86,7 +96,7 @@ app/src/main/java/com/supervision/ai/
 JVM unit tests (no emulator or device required) live in `app/src/test/` and run with
 `./gradlew testDebugUnitTest`:
 
-- `ModelsTest` — URL origin validation/normalization, WS URL mapping, chat reply parsing.
+- `ModelsTest` — URL origin validation/normalization (HTTPS default), HTTPS-only and local/LAN-only host rules, WS URL mapping, chat reply parsing.
 - `WavFormatTest` — RIFF/WAVE header fields and payload wrapping.
 - `FormatsTest` — confidence/latency/timestamp formatting.
 - `ApiClientTest` — MockWebServer contract tests for `/health`, `/status`, chat, auth
@@ -108,8 +118,17 @@ SUPERVISION_LIVE_URL=http://127.0.0.1:8765 SUPERVISION_LIVE_TOKEN=... \
 ## Privacy and current limits
 
 - No cloud SDK, analytics, telemetry, ads or network endpoint other than the configured
-  local server; `allowBackup=false`; cleartext HTTP is allowed only to support local LAN
-  development and is documented for Phase 14 TLS/reverse-proxy hardening.
+  local/LAN server; `allowBackup=false`; cleartext HTTP is forbidden
+  (`usesCleartextTraffic="false"` + `network_security_config.xml`
+  `cleartextTrafficPermitted="false"` trusting system CAs plus the bundled local CA
+  `@raw/supervision_local_ca`); Settings requires `https://` and a local/LAN host.
+- Private keys for the local CA never enter the app or repository — only the public CA
+  certificate is bundled. The TLS server leaf expiry (2029-04-04) can be renewed with
+  `../scripts/generate_tls_certs.sh` without rebuilding the app as long as the CA is kept.
+- Phase 14 unit tests/JVM build/lint succeeded (31 tests: 30 passed, 1 opt-in skipped;
+  0 lint errors), but the new APK was not installed on the physical phone during Phase 14
+  (ADB reported no attached device); HTTPS/WSS + new token + memory/camera/mic/TTS/TalkBack
+  device validation is Phase 15.
 - The app does not run detection/OCR/ASR/TTS/LLM models on the phone and does not request
   image storage or contacts permissions.
 - Voice recording is capped at 30 seconds. The WAV is uploaded only when the user stops
