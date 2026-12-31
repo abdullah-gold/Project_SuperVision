@@ -202,7 +202,28 @@ authenticated, with connection monitoring/reconnection.
   skipped; 0 lint errors), 2 existing visual-memory observations unchanged. **Pending:**
   new APK built but not installed (phone disconnected from USB); UFW inactive with rules
   documented only; `pip-audit`/`bandit` not installed (Ruff S + `uv pip check` used).
-- Next: Phase 15 — Testing and validation
+- Phase 15 done (2026-12-31): physical-device validation of the Phase 14 APK against the live
+  HTTPS/WSS server on Samsung Galaxy S21+ (`SM-G996U1`, Android 14, Wi-Fi `192.168.0.101`).
+  APK installed (`0.1.0`, sha256 `8df8baf2…3d50`); app-private prefs set to
+  `https://192.168.0.104:8443` + rotated token (ADB URL typing was unreliable; Settings
+  Save & test then passed, HTTP URL rejected, Realtime Connected). Typed `hello` →
+  quick_reply 6 ms; force-stop/relaunch restored history and auto-connected; Reconnect
+  opened a fresh WS. Real 7.5 s phone-mic utterance → ASR job `job_4b029cb7656249df99355cec`
+  (`bangla_zipformer`, 144.2 ms) text `হ্যালো কে খবর` → Send → LLM reply 4.27 s with
+  disclaimer (reply content unrelated/nonsensical — known 0.8B limitation; no ground-truth
+  transcript, so no WER claim). TTS quick-reply job `job_3cb33173742f4a828029d34b` played
+  over `soundcore R50i` A2DP (`A2dpStateMachine started playing`) and the user explicitly
+  confirmed hearing it in the earbuds. Camera OCR: no-text frame handled (0%), real angled
+  Bengali medicine tube returned garbled partial text (EasyOCR 39%, 1.81 s — known Phase 4
+  limitation). Memory save (`fbfc6f4cd52a4916a2f56ed9bb626bf4`) → search `lighter` (2 results)
+  → confirm-delete; final store count 2 with original IDs/images intact. TalkBack enabled,
+  service bound/touch exploration/focus + SamsungTTS caller `talkback` observed, then fully
+  disabled and settings restored (basic check only). 0 FATAL EXCEPTION; token absent from
+  logcat, server log, screenshots and `summary.json` in
+  `/mnt/supervision-ai/experiments/phase15_device/`; 291 pytest baseline unchanged, no code
+  changed. UFW not applied (private/LAN-only scope; public showcase deferred per user).
+- Next: Phase 16 — Final documentation and deployment (private/personal local setup; public
+  showcase/exposure deferred until requested)
 
 ## Development workflow
 
@@ -243,6 +264,6 @@ curl --cacert /mnt/supervision-ai/certs/ca.crt https://127.0.0.1:8443/health
 11. Android client: Kotlin, Compose, CameraX, audio — done for build/JVM tests/lint + live backend contract; real-device pipeline session done in Phase 12 (audible TTS / real-speech ASR / TalkBack still unconfirmed; LAN/TLS in Phase 14)
 12. System integration — done (PC preflight 23/23; real Galaxy S21+ device session with open audio/accessibility caveats)
 13. Real-time performance optimization — done (OCR GPU + JPEG draft decode; 4.4× OCR e2e; measured)
-14. Privacy and security — done (local-CA HTTPS/WSS, Android cleartext block + local-only URL policy, headers/body/WS/audit/redaction, token rotation, security scan; phone APK install + HTTPS validation pending Phase 15)
-15. Testing and validation
-16. Final documentation and deployment
+14. Privacy and security — done (local-CA HTTPS/WSS, Android cleartext block + local-only URL policy, headers/body/WS/audit/redaction, token rotation, security scan; phone APK installed + HTTPS validated in Phase 15)
+15. Testing and validation — done (physical Galaxy S21+ vs live HTTPS server: connection/settings, typed + real-voice chat, ear-confirmed TTS via soundcore R50i, real printed-text OCR pipeline, memory save/search/delete with originals intact, basic TalkBack, restart/reconnect, token/crash hygiene; model-quality limits documented)
+16. Final documentation and deployment — next (private/personal local setup; public showcase deferred)

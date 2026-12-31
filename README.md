@@ -196,7 +196,20 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   observations were unchanged. **Pending:** new APK was built but not installed (phone
   was not attached over USB); UFW rules documented but not applied; `pip-audit`/`bandit`
   not installed. See `documentation/phase_14_privacy_security.md`
-- **Next:** Phase 15 — Testing and validation
+- **Phase 15 — Testing and validation (real Galaxy S21+ vs live HTTPS server):** the Phase 14
+  APK was installed on `SM-G996U1` (Android 14) and connected via Settings **Save & test** to
+  `https://192.168.0.104:8443` with the rotated token (HTTP URL rejected). Verified typed chat,
+  history persistence after force-stop/relaunch, Reconnect; a real 7.5 s phone-mic utterance →
+  `bangla_zipformer` ASR `হ্যালো কে খবর` (144 ms) → LLM reply (4.27 s, disclaimer present;
+  content unrelated — known 0.8B limit); TTS routed to connected `soundcore R50i` Bluetooth
+  earbuds (A2DP) with **explicit ear confirmation**; CameraX OCR on a real Bengali printed
+  medicine tube (EasyOCR 39%, 1.81 s, partial/garbled — known OCR limitation); memory
+  save → list → search (`lighter`, 2 results) → confirm-delete, with the user's two original
+  observations intact; basic TalkBack focus/TTS check (then disabled and settings restored);
+  0 crashes, token absent from logcat/server log/screenshots/artifacts. No app/backend code
+  changed; 291 pytest baseline unchanged. UFW not applied and public showcase deferred while
+  the project stays private/personal. See `documentation/phase_15_testing_validation.md`
+- **Next:** Phase 16 — Final documentation and deployment (private/personal local setup)
 
 ## Hardware constraints (verified)
 
