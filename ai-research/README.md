@@ -8,7 +8,7 @@ lives here in git; large data and weights stay on the NVMe disk under
 |---|---|
 | `preprocessing/` | Manifest schema, hashing, audits, dataset builders/fetchers (see its README) |
 | `training/` | Fine-tuning scripts and training configs (Phase 3+: `finetune_yolo_coco128.py`) |
-| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4); `run_asr_eval.py` + `analyze_phase5_results.py` (Phase 5); `run_tts_eval.py` + `run_tts_roundtrip.py` + `analyze_phase6_results.py` (Phase 6); `run_visual_memory_eval.py` + `analyze_phase7_results.py` (Phase 7); `run_brain_eval.py` + `analyze_phase8_results.py` (Phase 8); `run_phase9_server_eval.py` + `analyze_phase9_results.py` (Phase 9); `run_phase10_database_storage_eval.py` + `analyze_phase10_results.py` (Phase 10); `run_phase11_android_client_check.py` (Phase 11: Gradle build/JVM/lint + isolated live backend contract check) |
+| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4); `run_asr_eval.py` + `analyze_phase5_results.py` (Phase 5); `run_tts_eval.py` + `run_tts_roundtrip.py` + `analyze_phase6_results.py` (Phase 6); `run_visual_memory_eval.py` + `analyze_phase7_results.py` (Phase 7); `run_brain_eval.py` + `analyze_phase8_results.py` (Phase 8); `run_phase9_server_eval.py` + `analyze_phase9_results.py` (Phase 9); `run_phase10_database_storage_eval.py` + `analyze_phase10_results.py` (Phase 10); `run_phase11_android_client_check.py` (Phase 11: Gradle build/JVM/lint + isolated live backend contract check); `run_phase12_system_integration_check.py` (Phase 12: app-exact PC-side integration preflight against an isolated real `uvicorn` + real local models; device session run separately via ADB) |
 | `tracking/` | ByteTrack wrapper, IoU/centroid baselines, CLEAR-MOT metrics, `AlertGate` (Phase 3) |
 | `experiments/` | Run logs and notes for individual experiments (not bulk checkpoints) |
 | `notebooks/` | Exploratory notebooks only; reproducible code moves into scripts (`phase3_computer_vision_eval.ipynb`, `phase4_ocr_eval.ipynb`, `phase5_asr_eval.ipynb`, `phase6_tts_eval.ipynb`, `phase7_visual_memory_eval.ipynb`, `phase8_brain_eval.ipynb`, `phase9_backend_server_eval.ipynb`, `phase10_database_storage_eval.ipynb`) |
@@ -59,3 +59,17 @@ Rules:
   logs, summary) are preserved there, no cloud call/download occurs, and the real user
   visual-memory store fingerprint is unchanged. It does not run an emulator/device, so
   CameraX/mic/speaker/Compose runtime behavior is not covered.
+  Phase 12 system-integration preflight
+  (`run_phase12_system_integration_check.py`, `phase12-pc-preflight-v2`) launches an
+  isolated `uvicorn` on an ephemeral loopback port with isolated data and a generated token
+  under `/mnt/supervision-ai/experiments/phase12_preflight_v2/`, links the local models
+  read-only, and runs 23 checks with the exact payloads the Android app sends (no optional
+  `language`, 16 kHz mono PCM16 WAV, blank memory description): OCR, Bengali+English TTS,
+  ASR round-trip, REST/WS chat + persistence + unknown-session 404, WS auth rejection,
+  isolated memory save/list/search/delete, lazy services, token scan and real-store
+  fingerprint (23/23 passed; 940 KB artifacts). A separate manual ADB session on the
+  physical Galaxy S21+ against the live LAN server exercised the device pipeline (camera
+  OCR, mic ASR, TTS playback, chat/history, memory save/search/delete, settings error
+  paths); screenshots and `phase12_device_summary.json` are kept under
+  `/mnt/supervision-ai/experiments/phase12_device/`. No cloud call or download occurs, and
+  real human-speech ASR accuracy, audible TTS and TalkBack remain unverified.

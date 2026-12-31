@@ -150,7 +150,25 @@ authenticated, with connection monitoring/reconnection.
   speaker run** (no system image installed); OCR/ASR/TTS/memory model calls are
   MockWebServer contract-tested only; backend unchanged (SQLite), real user
   visual-memory store untouched (`documentation/phase_11_android_client.md`)
-- Next: Phase 12 — System integration
+- Phase 12 — System integration: **done for PC preflight + real Galaxy S21+ device session**
+  (`ai-research/evaluation/run_phase12_system_integration_check.py`,
+  `documentation/phase_12_system_integration.md`). Isolated-server preflight **23/23 PASS**
+  with real local models and app-exact requests (health/auth/WS 403/lazy services, OCR
+  `bn+en` `"SUPER VISION 123"`, Bengali+English TTS WAVs, 16 kHz WAV ASR round-trip,
+  REST+WS chat + persistence + unknown-session 404, isolated memory save/list/search/delete,
+  no token/secret leaks, real-store fingerprint unchanged); artifacts in
+  `/mnt/supervision-ai/experiments/phase12_preflight_v2/` (v1 20/20 kept separately).
+  Physical phone (SM-G996U1, Android 14) on local LAN `192.168.0.104:8000`: settings
+  Save & test + clear/wrong token + server-down errors + restore, typed English/Bengali
+  chat, WS reconnect, history persistence across force-stop, TTS jobs + `MediaPlayer`
+  playback/stop, 5.5 s mic WAV → ASR → LLM reply with disclaimer → TTS, CameraX OCR jobs,
+  explicit memory save/search/confirm-delete with the user's 2 original observations
+  untouched, 0 app crashes, token not in logcat/artifacts (one accidentally token-revealing
+  screenshot was deleted and never preserved; token rotation recommended). **Open caveats:**
+  TTS audibility not confirmed by ear, ASR not tested with real human speech, no TalkBack
+  walkthrough, OCR only on text-free real frames. No app/backend code changed; `ruff` clean,
+  274 tests passed.
+- Next: Phase 13 — Real-time performance optimization (measured)
 
 ## Development workflow
 
@@ -187,8 +205,8 @@ curl http://127.0.0.1:8000/health
 8. Personal AI brain: LLM, context manager, decision engine, tool router — done for local Python library (lexicon-first Bengali; deterministic grounded replies; 0.8B chat limits measured)
 9. Backend server: REST + WebSocket, auth, queues, monitoring — done (Phase 10 adds chat/job persistence; LAN/TLS hardening in Phase 14)
 10. Database and storage: schema, migrations, backup, retention — done (SQLite + Alembic, backups/restore, retention, CLI, quota; LAN/TLS/encryption in Phase 14)
-11. Android client: Kotlin, Compose, CameraX, audio — done for build/JVM tests/lint + live backend contract; device runtime UI test pending (LAN/TLS in Phase 14)
-12. System integration
+11. Android client: Kotlin, Compose, CameraX, audio — done for build/JVM tests/lint + live backend contract; real-device pipeline session done in Phase 12 (audible TTS / real-speech ASR / TalkBack still unconfirmed; LAN/TLS in Phase 14)
+12. System integration — done (PC preflight 23/23; real Galaxy S21+ device session with open audio/accessibility caveats)
 13. Real-time performance optimization (measured)
 14. Privacy and security
 15. Testing and validation

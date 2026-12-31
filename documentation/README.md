@@ -19,6 +19,8 @@ files touched, commands run, actual measured results, limitations, and next step
 | `phase_10_database_storage.md` | 10 — Database and storage (SQLite, migrations, backups, retention, quota) | Local SQLite app DB (`0002_audit` Alembic migrations: chat sessions/messages, persisted jobs, settings, audit), storage layout/safe paths/atomic writes/quota, `supervision.backup.v1` backups with SHA-256 manifests/verify/restore/rotation, explicit retention with phrase-gated visual-memory prune, `python -m backend.database` CLI: 92/92 live cases passed, 274 tests passed, independent on-disk verification 0 errors/warnings, real user visual-memory store untouched; no Android/LAN/TLS/encryption-at-rest yet |
 | `phase_11_android_client.md` | 11 — Android client (Kotlin, Jetpack Compose, CameraX, audio) | Bengali-first Compose client (`com.supervision.ai`, minSdk 26/targetSdk 35): CameraX JPEG → OCR job polling, explicit-confirm memory save, authenticated WS chat with REST fallback + history, 30 s WAV mic → ASR, TTS WAV playback, metadata-only memory list/search/delete, private settings + local-only endpoint validation; 29 JVM MockWebServer/unit tests passed (+1 opt-in skipped), 1/1 live local backend contract passed, lint 0 errors/11 warnings, debug APK built; **no emulator/physical-device runtime UI, camera, mic or speaker test**; backend unchanged (SQLite) |
 
+| `phase_12_system_integration.md` | 12 — System integration (PC preflight + real phone session) | PC preflight **23/23 PASS** (isolated real `uvicorn` + real local OCR/ASR/TTS/CLIP/brain, app-exact payloads, token/store hygiene); real Samsung Galaxy S21+ (Android 14) session against live LAN server: Settings Save & test + clear/wrong token + server-down errors, typed English/Bengali chat + WS reconnect + history after force-stop, TTS playback/stop, mic 5.5 s WAV → ASR → LLM reply with disclaimer → TTS, CameraX OCR jobs, explicit memory save/search/confirm-delete with the user's 2 original observations intact, 0 app crashes, token absent from logcat/artifacts; **open caveats:** TTS not confirmed by ear, ASR not tested with real human speech, no TalkBack walkthrough, OCR only on text-free real frames; no app/backend code changed, 274 tests passed |
+
 Related machine-readable/config docs:
 
 - `configs/datasets.yaml` + `configs/README.md` — dataset registry and runtime config notes.
@@ -27,4 +29,4 @@ Related machine-readable/config docs:
 - Dataset-level docs live on the data disk: `/mnt/supervision-ai/datasets/README.md`
   and each dataset's `manifests/ATTRIBUTION.md`.
 
-Next: Phase 12 — System integration.
+Next: Phase 13 — Real-time performance optimization (measured).

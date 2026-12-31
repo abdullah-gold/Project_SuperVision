@@ -141,7 +141,23 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   speaker test was performed** (system image not installed); OCR/ASR/TTS/memory model
   calls were MockWebServer-tested only; backend remains on SQLite (see
   `documentation/phase_11_android_client.md`, `android-app/README.md`)
-- **Next:** Phase 12 — System integration
+- **Phase 12 — System integration:** PC-side preflight harness
+  `ai-research/evaluation/run_phase12_system_integration_check.py` runs an isolated real
+  `uvicorn` + isolated data dir + generated token and exercises app-exact contracts with real
+  local models — **23/23 checks PASS** (health/auth/WS rejection, lazy services, OCR `bn+en`
+  `"SUPER VISION 123"`, Bengali + English TTS WAV, 16 kHz app-style WAV ASR round-trip,
+  REST+WS chat + persistence + unknown-session 404, memory save/list/search/delete, token
+  and real-user-store hygiene) — artifacts in
+  `/mnt/supervision-ai/experiments/phase12_preflight_v2/`. Real device session on the
+  Samsung Galaxy S21+ (Android 14) against the live LAN server: camera OCR jobs, explicit
+  memory save/search/confirm-delete (user's 2 original observations preserved), typed
+  English/Bengali chat, history reload after force-stop, WS reconnect, TTS playback via
+  `MediaPlayer`, 16 kHz mic → ASR → chat → TTS pipeline, Settings Save & test / clear-token /
+  bad-token / server-down error paths; 0 app crashes, token absent from logcat/artifacts.
+  **Not yet verified:** TTS audibility by ear, ASR accuracy on actual human speech, TalkBack
+  walkthrough, OCR on legible real-world text, TLS (Phase 14). No app/backend code changed;
+  `ruff` clean, 274 tests passed (see `documentation/phase_12_system_integration.md`)
+- **Next:** Phase 13 — Real-time performance optimization (measured)
 
 ## Hardware constraints (verified)
 
