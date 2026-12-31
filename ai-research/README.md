@@ -71,5 +71,9 @@ Rules:
   physical Galaxy S21+ against the live LAN server exercised the device pipeline (camera
   OCR, mic ASR, TTS playback, chat/history, memory save/search/delete, settings error
   paths); screenshots and `phase12_device_summary.json` are kept under
-  `/mnt/supervision-ai/experiments/phase12_device/`. No cloud call or download occurs, and
-  real human-speech ASR accuracy, audible TTS and TalkBack remain unverified.
+  `/mnt/supervision-ai/experiments/phase12_device/`. Follow-up device checks confirmed TTS
+  routing to the connected Bluetooth earbuds (A2DP `deviceId 6027`) and to the phone speaker
+  (`deviceId 3`) with Bluetooth off, and captured one real human utterance via the phone mic
+  (9.04 s → `"হ্যালো হাওয়ার ইউ"`, 193 ms, partial/code-mixed) through chat to TTS. No cloud
+  call or download occurs; explicit ear confirmation of earbuds audio, a TalkBack walkthrough
+  and broader real-speech ASR validation remain to be done.

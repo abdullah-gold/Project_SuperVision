@@ -154,9 +154,14 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   English/Bengali chat, history reload after force-stop, WS reconnect, TTS playback via
   `MediaPlayer`, 16 kHz mic → ASR → chat → TTS pipeline, Settings Save & test / clear-token /
   bad-token / server-down error paths; 0 app crashes, token absent from logcat/artifacts.
-  **Not yet verified:** TTS audibility by ear, ASR accuracy on actual human speech, TalkBack
-  walkthrough, OCR on legible real-world text, TLS (Phase 14). No app/backend code changed;
-  `ruff` clean, 274 tests passed (see `documentation/phase_12_system_integration.md`)
+  Follow-up checks: TTS audio follows Android's media route — verified playing to the user's
+  Bluetooth soundcore R50i earbuds (`MediaPlayer state:started`, A2DP `deviceId 6027`) and to
+  the phone speaker (`deviceId 3`) when Bluetooth was off; a real human utterance recorded
+  through the phone mic (9.04 s) was recognized in 193 ms (`"হ্যালো হাওয়ার ইউ"`, partial /
+  code-mixed) and completed the mic → ASR → chat → TTS pipeline. **Not yet verified:** explicit
+  ear confirmation of earbuds output, TalkBack walkthrough, OCR on legible real-world text,
+  TLS (Phase 14). No app/backend code changed; `ruff` clean, 274 tests passed
+  (see `documentation/phase_12_system_integration.md`)
 - **Next:** Phase 13 — Real-time performance optimization (measured)
 
 ## Hardware constraints (verified)

@@ -164,10 +164,15 @@ authenticated, with connection monitoring/reconnection.
   playback/stop, 5.5 s mic WAV → ASR → LLM reply with disclaimer → TTS, CameraX OCR jobs,
   explicit memory save/search/confirm-delete with the user's 2 original observations
   untouched, 0 app crashes, token not in logcat/artifacts (one accidentally token-revealing
-  screenshot was deleted and never preserved; token rotation recommended). **Open caveats:**
-  TTS audibility not confirmed by ear, ASR not tested with real human speech, no TalkBack
-  walkthrough, OCR only on text-free real frames. No app/backend code changed; `ruff` clean,
-  274 tests passed.
+  screenshot was deleted and never preserved; token rotation recommended). Follow-up: TTS
+  audio follows Android's media route — plays to connected Bluetooth earbuds (soundcore R50i,
+  A2DP `deviceId 6027`, user's preferred route for outside noise) and to the phone speaker
+  (`deviceId 3`) when Bluetooth is off; real human speech through the phone mic (9.04 s) was
+  recognized in 193 ms as `"হ্যালো হাওয়ার ইউ"` (partial/code-mixed) → WS chat → LLM reply
+  with disclaimer → TTS via earbuds. **Open caveats:** explicit ear confirmation of earbuds
+  output pending, no TalkBack walkthrough, OCR only on text-free real frames, wider real-speech
+  ASR validation deferred to Phase 15. No app/backend code changed; `ruff` clean, 274 tests
+  passed.
 - Next: Phase 13 — Real-time performance optimization (measured)
 
 ## Development workflow
