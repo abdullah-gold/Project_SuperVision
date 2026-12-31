@@ -222,8 +222,24 @@ authenticated, with connection monitoring/reconnection.
   logcat, server log, screenshots and `summary.json` in
   `/mnt/supervision-ai/experiments/phase15_device/`; 291 pytest baseline unchanged, no code
   changed. UFW not applied (private/LAN-only scope; public showcase deferred per user).
-- Next: Phase 16 — Final documentation and deployment (private/personal local setup; public
-  showcase/exposure deferred until requested)
+- Phase 16 done (2026-12-31): final documentation and private/personal local deployment.
+  Added `deployment/supervision-ai.service` (systemd user unit template) and
+  `scripts/install_user_service.sh` (fills repo path, reloads user systemd, enables +
+  restarts, waits for active). Migrated from the legacy manual `PID 27586` process to
+  enabled user service `supervision-ai.service` (`SUPERVISION_HOST=0.0.0.0`,
+  `ExecStart=.venv/bin/python scripts/run_server.py`, logs appended to
+  `/mnt/supervision-ai/logs/local_server.log`, `Restart=on-failure`). Verified active +
+  enabled, `0.0.0.0:8443` only (`8000` closed), `/health` 200, `/api/v1/status` 401
+  no-auth / 200 auth, DB `0002_audit`, phone auto-reconnected (WS accepted from
+  `192.168.0.101`, UI Connected), token absent from log/journal, 2 original visual-memory
+  observations unchanged. Verified APK + SHA-256 copied to
+  `/mnt/supervision-ai/deploy/SuperVisionAI-0.1.0-debug.apk` (sha256 `8df8baf2…3d50`).
+  Final checks: **291 pytest passed**, `ruff` clean, `health_check.py` ALL CHECKS PASSED,
+  `security_scan.py` ALL CHECKS PASSED. `Linger=no` (starts at user login, not pre-login
+  boot); UFW not applied; public showcase/deployment deferred per user. Full runbook/
+  limitations in `documentation/phase_16_final_docs_deployment.md`.
+- All planned phases 0–16 are complete for the private/personal local setup. Public
+  showcase/exposure and UFW changes remain deferred until explicitly requested.
 
 ## Development workflow
 
@@ -266,4 +282,4 @@ curl --cacert /mnt/supervision-ai/certs/ca.crt https://127.0.0.1:8443/health
 13. Real-time performance optimization — done (OCR GPU + JPEG draft decode; 4.4× OCR e2e; measured)
 14. Privacy and security — done (local-CA HTTPS/WSS, Android cleartext block + local-only URL policy, headers/body/WS/audit/redaction, token rotation, security scan; phone APK installed + HTTPS validated in Phase 15)
 15. Testing and validation — done (physical Galaxy S21+ vs live HTTPS server: connection/settings, typed + real-voice chat, ear-confirmed TTS via soundcore R50i, real printed-text OCR pipeline, memory save/search/delete with originals intact, basic TalkBack, restart/reconnect, token/crash hygiene; model-quality limits documented)
-16. Final documentation and deployment — next (private/personal local setup; public showcase deferred)
+16. Final documentation and deployment — done (systemd user service `supervision-ai.service` active/enabled, HTTPS `0.0.0.0:8443`, phone reconnected, final checks passed, ops runbook; private/personal scope; public showcase/firewall deferred)

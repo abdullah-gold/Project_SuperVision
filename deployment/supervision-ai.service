@@ -1,0 +1,19 @@
+[Unit]
+Description=Super Vision AI local LAN server (HTTPS/WSS)
+Documentation=file://@REPO_ROOT@/documentation/phase_16_final_docs_deployment.md
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO_ROOT@
+# Bind the LAN interface only on the user's trusted network. The URL/token/TLS
+# paths come from the untracked .env (mode 600); TLS failures exit non-zero.
+Environment=SUPERVISION_HOST=0.0.0.0
+ExecStart=@REPO_ROOT@/.venv/bin/python @REPO_ROOT@/scripts/run_server.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+StandardOutput=append:/mnt/supervision-ai/logs/local_server.log
+StandardError=append:/mnt/supervision-ai/logs/local_server.log
+
+[Install]
+WantedBy=default.target

@@ -17,7 +17,10 @@ Phase 14 adds local-LAN TLS (`SUPERVISION_SSL_CERTFILE`/`SUPERVISION_SSL_KEYFILE
 `scripts/run_server.py`; fail-closed validation), security response headers (HSTS when TLS),
 a buffered chunked-body cap (413), per-message WebSocket rate limiting, throttled secret-free
 `security.auth_failed`/`security.rate_limited` audit events, extended log redaction, and
-atomic local token rotation helpers (`backend/security/`).
+atomic local token rotation helpers (`backend/security/`). Phase 16 deploys this backend on
+the PC as the systemd user service `supervision-ai.service`
+(`deployment/supervision-ai.service`, installed by `scripts/install_user_service.sh`) with
+HTTPS/WSS on `0.0.0.0:8443`; see `documentation/phase_16_final_docs_deployment.md`.
 
 | Path | Responsibility | Phase |
 |---|---|---|

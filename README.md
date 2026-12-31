@@ -209,7 +209,20 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   0 crashes, token absent from logcat/server log/screenshots/artifacts. No app/backend code
   changed; 291 pytest baseline unchanged. UFW not applied and public showcase deferred while
   the project stays private/personal. See `documentation/phase_15_testing_validation.md`
-- **Next:** Phase 16 — Final documentation and deployment (private/personal local setup)
+- **Phase 16 — Final documentation and local deployment:** the private LAN-only
+  deployment is complete. The backend runs as an enabled systemd **user** service
+  `supervision-ai.service` (`deployment/supervision-ai.service`,
+  `scripts/install_user_service.sh`) with `SUPERVISION_HOST=0.0.0.0`, logging to
+  `/mnt/supervision-ai/logs/local_server.log`, serving HTTPS/WSS on `0.0.0.0:8443` with
+  the local CA and token-protected API. Verified active/enabled, `/health` 200, status
+  `401` without token / `200` with token, DB `0002_audit`, phone auto-reconnect after
+  migration, token absent from log/journal, and the 2 original visual-memory observations
+  unchanged. Verified APK copied to `/mnt/supervision-ai/deploy/` with SHA-256. Final
+  checks: **291 pytest passed**, `ruff` clean, `health_check.py` ALL CHECKS PASSED,
+  `security_scan.py` ALL CHECKS PASSED. Full ops runbook and limitations:
+  `documentation/phase_16_final_docs_deployment.md`. Project remains private/personal;
+  public showcase/deployment and UFW changes deferred. **All planned phases 0–16 are
+  complete for this private local setup.**
 
 ## Hardware constraints (verified)
 
@@ -240,7 +253,8 @@ SuperVisionAI/
 ├── logs -> /mnt/supervision-ai/logs
 ├── android-app/        # Kotlin / Jetpack Compose client (Phase 11)
 ├── tests/              # unit/ (current), integration/, performance/, security/
-├── scripts/            # health_check.py, run_server.sh (see scripts/README.md)
+├── scripts/            # health_check.py, run_server.sh, install_user_service.sh (see scripts/README.md)
+├── deployment/         # systemd user service template (supervision-ai.service)
 ├── documentation/      # phase reports; index in documentation/README.md
 ├── configs/            # datasets.yaml registry + config notes
 ├── .env.example
@@ -276,8 +290,11 @@ uv run pytest
 ./scripts/generate_tls_certs.sh --lan-ip 192.168.0.104
 #    Set SUPERVISION_PORT=8443 plus SUPERVISION_SSL_CERTFILE/KEYFILE in .env (mode 600).
 
-# 4. Start the local server (HTTPS/WSS when TLS paths are set; loopback HTTP if empty)
-./scripts/run_server.sh
+# 4. Deployed local server (systemd user service; HTTPS/WSS on 0.0.0.0:8443)
+systemctl --user status supervision-ai.service
+./scripts/install_user_service.sh   # reinstall/refresh unit and restart if needed
+# Manual foreground alternative (uses .env; set SUPERVISION_HOST=0.0.0.0 for LAN):
+# SUPERVISION_HOST=0.0.0.0 ./scripts/run_server.sh
 
 # 5. Check public health and authenticated status
 curl --cacert /mnt/supervision-ai/certs/ca.crt https://127.0.0.1:8443/health
@@ -333,5 +350,11 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 - `documentation/phase_14_privacy_security.md` — local-CA HTTPS/WSS, Android cleartext
   block + local-only URL policy, security headers/body/WS/audit/redaction hardening,
   token rotation, security scan, verification results and pending items
+- `documentation/phase_15_testing_validation.md` — physical Galaxy S21+ validation
+  against the live HTTPS server (ear-confirmed TTS, real-mic ASR, OCR pipeline, memory,
+  TalkBack, hygiene, model limits)
+- `documentation/phase_16_final_docs_deployment.md` — final local deployment (systemd
+  user service), final verification results, operator runbook, documentation map and
+  known limitations
 - `android-app/README.md` — Android build/install/connect instructions and client notes
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

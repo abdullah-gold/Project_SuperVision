@@ -42,10 +42,14 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk` and is not tra
    public CA to `app/src/main/res/raw/supervision_local_ca.pem`. Set
    `SUPERVISION_PORT=8443`, `SUPERVISION_SSL_CERTFILE=/mnt/supervision-ai/certs/server.crt`,
    `SUPERVISION_SSL_KEYFILE=/mnt/supervision-ai/certs/server.key` in `.env`, then start the
-   PC server on the same trusted Wi-Fi/LAN:
-   `SUPERVISION_HOST=0.0.0.0 ./scripts/run_server.sh`. Never expose port 8443 to the
+   PC server on the same trusted Wi-Fi/LAN. The deployed setup runs the server as the
+   enabled systemd user service `supervision-ai.service` with `SUPERVISION_HOST=0.0.0.0`
+   (`./scripts/install_user_service.sh`; manual alternative
+   `SUPERVISION_HOST=0.0.0.0 ./scripts/run_server.sh`). Never expose port 8443 to the
    internet; a firewall restricting it to the LAN is recommended (see
-   `../documentation/phase_14_privacy_security.md`; UFW was not applied automatically).
+   `../documentation/phase_14_privacy_security.md` and
+   `../documentation/phase_16_final_docs_deployment.md`; UFW was not applied
+   automatically).
 2. Put the PC's LAN IP and the current API token from `.env` into the app's **Settings**
    tab: `https://<PC-LAN-IP>:8443` (an emulator can use the default
    `https://10.0.2.2:8443`), then tap **Save & test**. `/health` is public; the test
@@ -126,15 +130,20 @@ SUPERVISION_LIVE_URL=http://127.0.0.1:8765 SUPERVISION_LIVE_TOKEN=... \
   certificate is bundled. The TLS server leaf expiry (2029-04-04) can be renewed with
   `../scripts/generate_tls_certs.sh` without rebuilding the app as long as the CA is kept.
 - Phase 14 unit tests/JVM build/lint succeeded (31 tests: 30 passed, 1 opt-in skipped;
-  0 lint errors), but the new APK was not installed on the physical phone during Phase 14
-  (ADB reported no attached device); HTTPS/WSS + new token + memory/camera/mic/TTS/TalkBack
-  device validation is Phase 15.
+  0 lint errors). The Phase 14 APK was installed and validated on the physical Galaxy
+  S21+ in Phase 15 (HTTPS/WSS `https://192.168.0.104:8443`, rotated token, typed chat,
+  real-mic ASR, TTS heard through `soundcore R50i` earbuds, camera OCR pipeline, memory
+  save/search/delete, basic TalkBack, restart/reconnect). Verified APK + SHA-256 copy
+  for local reinstall: `/mnt/supervision-ai/deploy/SuperVisionAI-0.1.0-debug.apk`; see
+  `../documentation/phase_15_testing_validation.md` and
+  `../documentation/phase_16_final_docs_deployment.md`.
 - The app does not run detection/OCR/ASR/TTS/LLM models on the phone and does not request
   image storage or contacts permissions.
 - Voice recording is capped at 30 seconds. The WAV is uploaded only when the user stops
   recording; it is not stored by the app.
-- Real-device/emulator UI, camera, microphone and speaker playback have not been run in
-  this phase (no emulator/system image installed); see
-  `../documentation/phase_11_android_client.md` for what was and was not verified.
+- Device caveats carried forward: EasyOCR on curved/angled Bengali packaging is
+  low-accuracy/partial; real code-mixed ASR and the 0.8B local LLM's Bengali chat quality
+  are limited (the app shows server-supplied uncertainty/disclaimer notes); TalkBack was
+  only basically checked. See `../documentation/phase_15_testing_validation.md`.
 - No offline mode: without the PC server the app shows connection errors and cannot
   perform OCR, speech, chat or memory operations.

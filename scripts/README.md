@@ -10,6 +10,7 @@ Small operational helpers.
 | `generate_tls_certs.sh` (Phase 14) | Creates/reuses a local CA + server cert under `$SUPERVISION_DATA_DIR/certs` (default `/mnt/supervision-ai/certs`) with SANs for `127.0.0.1`, `localhost`, hostname and LAN IP(s); keys mode 600; copies only the public CA PEM to `android-app/app/src/main/res/raw/supervision_local_ca.pem`. Options: `--lan-ip`, `--dns`, `--force-ca`, `--out-dir`, `--android-pem`, `--no-android`. |
 | `rotate_token.py` (Phase 14) | Generates a 48-byte (64-char) token, atomically replaces/inserts `SUPERVISION_API_TOKEN` in `.env`, forces mode 600, prints only path/length/fingerprint/mode. Restart server + update phone Settings afterwards. |
 | `security_scan.py` (Phase 14) | Local hygiene scan: `.env` mode/ignore, token length, configured secrets absent from tracked files, no private keys tracked, TLS chain/key-mode/expiry + Android raw CA match, Android cleartext-block/local-CA config, `uv pip check`, Ruff `S` rules on backend (excluding `S101`). Never prints secret values. |
+| `install_user_service.sh` (Phase 16) | Installs/refreshes the systemd **user** service from `deployment/supervision-ai.service` (substitutes the absolute repo path), runs `daemon-reload`, enables and restarts `supervision-ai.service`, and waits until active. Service runs `.venv/bin/python scripts/run_server.py` with `SUPERVISION_HOST=0.0.0.0` and appends logs to `/mnt/supervision-ai/logs/local_server.log`; secrets stay only in `.env` mode 600. |
 
 Dataset build/fetch/audit CLIs are in `ai-research/preprocessing/` — see its README.
 
@@ -34,6 +35,13 @@ Dataset build/fetch/audit CLIs are in `ai-research/preprocessing/` — see its R
   marks unfinished jobs `server_restarted` on the next startup.
 - Query-string WebSocket tokens are redacted from uvicorn logs; prefer the
   `Authorization: Bearer` or `X-API-Token` header when possible.
+- Deployed operations (Phase 16): the server runs as the enabled systemd user service
+  `supervision-ai.service` (`deployment/supervision-ai.service`). Use
+  `systemctl --user status|restart|stop supervision-ai.service`,
+  `./scripts/install_user_service.sh` to refresh the unit, and
+  `tail -f /mnt/supervision-ai/logs/local_server.log` for logs. The user has
+  `Linger=no`, so the service starts when the user logs in. Full runbook:
+  `documentation/phase_16_final_docs_deployment.md`.
 
 ## Android client build/evaluation (Phase 11)
 
