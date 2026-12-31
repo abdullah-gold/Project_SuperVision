@@ -5,8 +5,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Form, Path, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, Query, Request, UploadFile
 
+from backend.database import StorageManager, StorageQuotaError
 from backend.schemas import (
     MemoryDeleteAllRequest,
     MemoryPruneRequest,
@@ -112,6 +113,13 @@ async def save_observation(
     tag_list = _tags_or_400(tags)
     settings = get_settings(request)
     raw = await read_upload_limited(file, int(settings.max_upload_mb) * 1024 * 1024)
+    try:
+        StorageManager(settings).check_capacity(len(raw))
+    except StorageQuotaError as exc:
+        raise HTTPException(
+            status_code=507,
+            detail={"code": "storage_quota_exceeded", "message": str(exc)},
+        ) from exc
     services = get_services(request)
     queue = request.app.state.queue
     result = await wait_for_job_result(

@@ -16,6 +16,7 @@ files touched, commands run, actual measured results, limitations, and next step
 | `phase_7_visual_memory.md` | 7 — Visual memory (save/search/delete observations, embeddings) | local SQLite + image store + CLIP ViT-B/32 (CPU) evaluated on existing COCO val2017 retrieval proxy (300 saved, 100 image queries, 79 English text queries); save/search/delete/prune/persistence verified; Bengali text queries measured as unsupported (mAP 0.0963); no REST/API or phone integration yet |
 | `phase_8_personal_ai_brain.md` | 8 — Personal AI brain (local LLM, context manager, decision engine, tool router) | local Python library evaluated end-to-end with real Ollama `qwen3.5:0.8b` + 56-image evaluation-only CLIP store: deterministic routing/policy 30/30 and 17/17, visual honesty 8/8, English memory search 14/14 grounded (10/14 native tool calls + fallback, top-1 78.6%/top-3 92.9%), Bengali lexicon search 9/9 accepted (out-of-lexicon LLM translation only 1/4), weak 0.8B Bengali chat/multi-turn quality, weak OOD flag at threshold 0.20 (2/5); no REST/API or phone integration yet |
 | `phase_9_backend_server.md` | 9 — Backend server (REST + WebSocket, auth, queues, monitoring) | FastAPI server wired to real local OCR/ASR/TTS/CLIP/Ollama with lazy-loaded services, bounded in-memory job queue, static-token/loopback auth, upload/body/rate-limit guards, WebSocket protocol, monitoring, and token/log hygiene: 93/93 live API cases passed, 257 tests passed, real OCR/ASR/TTS/memory/chat measured, weak Bengali 0.8B chat quality noted; jobs in-memory only, no Android/LAN/TLS yet |
+| `phase_10_database_storage.md` | 10 — Database and storage (SQLite, migrations, backups, retention, quota) | Local SQLite app DB (`0002_audit` Alembic migrations: chat sessions/messages, persisted jobs, settings, audit), storage layout/safe paths/atomic writes/quota, `supervision.backup.v1` backups with SHA-256 manifests/verify/restore/rotation, explicit retention with phrase-gated visual-memory prune, `python -m backend.database` CLI: 92/92 live cases passed, 274 tests passed, independent on-disk verification 0 errors/warnings, real user visual-memory store untouched; no Android/LAN/TLS/encryption-at-rest yet |
 
 Related machine-readable/config docs:
 
@@ -25,4 +26,4 @@ Related machine-readable/config docs:
 - Dataset-level docs live on the data disk: `/mnt/supervision-ai/datasets/README.md`
   and each dataset's `manifests/ATTRIBUTION.md`.
 
-Next: Phase 10 — Database and storage (schema, migrations, backup, retention).
+Next: Phase 11 — Android client (Kotlin, Jetpack Compose, CameraX, audio).

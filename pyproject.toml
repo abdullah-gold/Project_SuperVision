@@ -36,6 +36,7 @@ dependencies = [
     "faster-whisper>=1.2.1",
     "sherpa-onnx>=2.0.4",
     "piper-tts>=1.9.3",
+    "alembic>=1.13",
 ]
 
 [dependency-groups]

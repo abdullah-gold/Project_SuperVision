@@ -49,6 +49,19 @@ class Settings(BaseSettings):
     gpu_monitor_cache_s: float = 2.0
     rate_limit_per_minute: int = 120
 
+    # Database/storage (Phase 10): local SQLite app database under
+    # <data_dir>/storage/database/supervision.db, merged via Alembic migrations.
+    database_echo: bool = False
+    job_persist_result_max_bytes: int = Field(default=2_000_000, ge=0)
+    job_history_retention_days: int = Field(default=7, ge=0)
+    chat_history_retention_days: int = Field(default=30, ge=0)
+    # 0 disables automatic visual-memory retention; visual memory is user-controlled and
+    # is only pruned explicitly with a confirmation phrase.
+    visual_memory_retention_days: int = Field(default=0, ge=0)
+    backup_keep: int = Field(default=5, ge=1)
+    # 0 means no application storage quota check (disk free space is still reported).
+    storage_quota_gb: float = Field(default=0.0, ge=0.0)
+
     # OCR (Phase 4): local-first defaults. Cloud OCR is opt-in only.
     ocr_engine: str = "easyocr"
     ocr_language: str = "bn+en"
@@ -132,8 +145,16 @@ class Settings(BaseSettings):
         return self.data_dir / "logs"
 
     @property
+    def backups_dir(self) -> Path:
+        return self.data_dir / "backups"
+
+    @property
+    def database_dir(self) -> Path:
+        return self.storage_dir / "database"
+
+    @property
     def database_path(self) -> Path:
-        return self.storage_dir / "database" / "supervision.db"
+        return self.database_dir / "supervision.db"
 
     @property
     def database_url(self) -> str:

@@ -1,7 +1,8 @@
-"""FastAPI dependencies, auth wiring and HTTP error mapping (Phase 9)."""
+"""FastAPI dependencies, auth wiring and HTTP error mapping (Phase 9/10)."""
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from typing import Any, NoReturn
 
@@ -10,6 +11,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from backend.core.config import Settings
+from backend.database import Database
 from backend.security import AuthResult, evaluate_auth, evaluate_ws_auth
 from backend.services.errors import QueueClosedError, QueueFullError, TaskError
 from backend.services.monitor import Monitor
@@ -19,6 +21,8 @@ from backend.services.runner import submit_and_wait
 
 # HTTPBearer is used only to document the scheme; actual policy lives in evaluate_auth and
 # accepts either `Authorization: Bearer` or `X-API-Token`.
+logger = logging.getLogger("supervision.api")
+
 bearer_scheme = HTTPBearer(
     auto_error=False,
     scheme_name="BearerAuth",
@@ -50,6 +54,27 @@ def get_monitor(request: Request) -> Monitor:
 
 def get_rate_limiter(request: Request) -> Any:
     return request.app.state.rate_limiter
+
+
+def get_database(request: Request) -> Database:
+    return request.app.state.database
+
+
+def persist_chat_turn(
+    request: Request | WebSocket,
+    *,
+    session_id: str,
+    user_text: str,
+    result: dict[str, Any],
+) -> None:
+    """Persist one successful chat turn locally; failures never break the reply."""
+    database = getattr(request.app.state, "database", None)
+    if database is None:
+        return
+    try:
+        database.chat.record_turn(session_id, user_text, result)
+    except Exception as exc:  # noqa: BLE001 - history persistence is best-effort
+        logger.warning("chat_persist_failed error_type=%s", type(exc).__name__)
 
 
 async def require_auth(
@@ -202,6 +227,7 @@ __all__ = [
     "bearer_scheme",
     "client_host",
     "confirmation_error",
+    "get_database",
     "get_monitor",
     "get_queue",
     "get_rate_limiter",
@@ -209,6 +235,7 @@ __all__ = [
     "get_settings",
     "job_submit_payload",
     "not_found",
+    "persist_chat_turn",
     "raise_for_job_error",
     "read_upload_limited",
     "require_auth",

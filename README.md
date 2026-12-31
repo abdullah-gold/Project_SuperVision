@@ -106,7 +106,22 @@ camera, microphone, speaker, and UI client; the Ubuntu PC is the local AI server
   local 0.8B Bengali general-chat answer was factually wrong (reported honestly), and
   jobs are in-memory only with no Android/LAN/TLS integration yet (see
   `documentation/phase_9_backend_server.md`)
-- **Next:** Phase 10 — Database and storage (schema, migrations, backup, retention)
+- **Phase 10 — Database and storage:** local SQLite app database at
+  `<data_dir>/storage/database/supervision.db` migrated by embedded Alembic revisions
+  `0001_initial` → `0002_audit` (chat sessions/messages, persisted jobs, settings,
+  audit log); queue/chat persistence hooks (failures never break replies/jobs);
+  restart recovery marks unfinished jobs `server_restarted`; storage layout with safe
+  paths/atomic writes/symlink-skipping accounting and optional quota (`507
+  storage_quota_exceeded` before model/job load); local `supervision.backup.v1` backups
+  with SHA-256 manifests, verify, tamper detection, explicit-target restore and rotation;
+  explicit retention (jobs 7 d / chat 30 d defaults, visual memory disabled) with a
+  `PRUNE VISUAL MEMORY` phrase gate; `python -m backend.database` CLI
+  (`init`/`status`/`backup`/`backups`/`verify`/`restore`/`prune`/`audit`) and standalone
+  Alembic support. Live evaluation: **92/92 cases passed**, 274 tests passed,
+  independent on-disk verification 0 errors/warnings; real user visual-memory store
+  unchanged/absent; no Android/LAN/TLS/encryption-at-rest yet (see
+  `documentation/phase_10_database_storage.md`)
+- **Next:** Phase 11 — Android client (Kotlin, Jetpack Compose, CameraX, audio)
 
 ## Hardware constraints (verified)
 
@@ -211,4 +226,7 @@ The dedicated NVMe partition is formatted ext4 (label `SuperVisionAI`, UUID
 - `documentation/phase_9_backend_server.md` — FastAPI REST/WebSocket API, auth/rate
   limits/upload guards, bounded in-memory job queue, monitoring, live local-model
   evaluation results, verification record and limitations
+- `documentation/phase_10_database_storage.md` — SQLite schema/Alembic migrations,
+  persisted chat/job history, restart recovery, storage layout/quota, local backups and
+  restore, retention/confirmation gates, CLI, live evaluation results and limitations
 - `CLAUDE.md` — engineering rules and roadmap for AI agents working on this repo

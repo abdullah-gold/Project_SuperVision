@@ -1,10 +1,12 @@
-"""Bounded background job queue for isolated inference (Phase 9).
+"""Bounded background job queue for isolated inference (Phase 9/10).
 
 Request handlers never run heavy models on the event loop. They submit a callable to this
 queue and either await its result with ``asyncio.to_thread(queue.wait, ...)`` or return a
 202 job handle. Workers are plain daemon threads (named ``sv-job-N``), bounded by
 ``max_workers`` and ``max_pending`` so the server cannot be flooded into GPU/RAM
-overcommit. Job state is in memory only; persistence belongs to a later phase.
+overcommit. Live job state stays in memory; Phase 10 adds an optional persistence callback
+so sanitized snapshots survive restarts. Persistence failures are logged and never break
+job execution.
 """
 
 from __future__ import annotations
@@ -37,6 +39,7 @@ MAX_RESULT_BYTES = 24 * 1024 * 1024
 MAX_ERROR_CHARS = 300
 TERMINAL_STATUSES = frozenset({"succeeded", "failed", "cancelled"})
 JOB_STATUSES = ("queued", "running", "succeeded", "failed", "cancelled")
+PersistenceCallback = Callable[[dict[str, Any]], None]
 
 
 def _iso(value: datetime | None) -> str | None:
@@ -118,6 +121,7 @@ class JobQueue:
         retention_s: float = 3600.0,
         max_records: int = 1000,
         clock: Callable[[], datetime] | None = None,
+        persistence: PersistenceCallback | None = None,
     ) -> None:
         if int(max_workers) < 1:
             raise ValueError("max_workers must be >= 1")
@@ -132,6 +136,7 @@ class JobQueue:
         self.retention_s = float(retention_s)
         self.max_records = int(max_records)
         self._clock = clock or (lambda: datetime.now(UTC))
+        self._persistence: PersistenceCallback | None = persistence
         self._lock = threading.RLock()
         self._queue: queue.Queue[Job | None] = queue.Queue()
         self._jobs: dict[str, Job] = {}
@@ -146,6 +151,26 @@ class JobQueue:
         self._cancelled_total = 0
         self._rejected_total = 0
         self._completed_events = 0
+
+    # ------------------------------------------------------------------ persistence
+    def set_persistence(self, callback: PersistenceCallback | None) -> None:
+        """Attach/detach a snapshot persistence hook (called under the queue lock)."""
+        with self._lock:
+            self._persistence = callback
+
+    def _persist_locked(self, job: Job) -> None:
+        callback = self._persistence
+        if callback is None:
+            return
+        try:
+            callback(job.snapshot(include_result=True))
+        except Exception as exc:  # noqa: BLE001 - persistence must never break job execution
+            logger.warning(
+                "job_persist_failed job_id=%s kind=%s error_type=%s",
+                job.id,
+                job.kind,
+                type(exc).__name__,
+            )
 
     # ------------------------------------------------------------------ lifecycle
     def start(self) -> None:
@@ -192,6 +217,7 @@ class JobQueue:
                             }
                             self._queued = max(0, self._queued - 1)
                             self._cancelled_total += 1
+                            self._persist_locked(job)
                             job.done.set()
                 for _ in self._workers:
                     self._queue.put(None)
@@ -216,6 +242,7 @@ class JobQueue:
                     job.started_at = self._clock()
                     self._queued = max(0, self._queued - 1)
                     self._running += 1
+                    self._persist_locked(job)
                 try:
                     raw_result = job.func()
                     result = _json_safe_result(raw_result)
@@ -252,6 +279,7 @@ class JobQueue:
                         job.finished_at = self._clock()
                         self._running = max(0, self._running - 1)
                         self._completed_events += 1
+                        self._persist_locked(job)
                         job.done.set()
                         self._prune_locked()
             finally:
@@ -292,6 +320,7 @@ class JobQueue:
             self._queued += 1
             self._submitted_total += 1
             self._prune_locked()
+            self._persist_locked(job)
             self._queue.put(job)
             return job
 
@@ -332,6 +361,7 @@ class JobQueue:
             }
             self._queued = max(0, self._queued - 1)
             self._cancelled_total += 1
+            self._persist_locked(job)
             job.done.set()
             self._prune_locked()
             return job.snapshot(include_result=False)

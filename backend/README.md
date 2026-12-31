@@ -4,8 +4,12 @@ Local FastAPI server for Super Vision AI. Phase 9 wires the existing AI librarie
 authenticated REST routes under `/api/v1`, a WebSocket at `/ws/chat`, and public
 `/health`. Heavy services are constructed lazily by `ServiceRegistry` and all inference
 runs in the bounded `JobQueue` worker thread(s) — never in request handlers or on the
-event loop. Phase 9 jobs are **in-memory only** (lost on restart); persistence, schema
-and migrations belong to Phase 10. No Android/LAN/TLS hardening yet (Phase 11/14).
+event loop. Phase 10 adds a local SQLite app database (`<data_dir>/storage/database/
+supervision.db`, embedded Alembic migrations `0001_initial` → `0002_audit`) persisting
+chat history, job snapshots, settings and audit events under `<data_dir>/storage`, plus
+local backups/retention/quota; the user-controlled visual-memory store remains separate
+and is never created just by starting the app. No Android/LAN/TLS hardening yet
+(Phase 11/14).
 
 | Path | Responsibility | Phase |
 |---|---|---|
@@ -24,9 +28,9 @@ and migrations belong to Phase 10. No Android/LAN/TLS hardening yet (Phase 11/14
 | `tool_router/` | Whitelisted structured tools only (default `read` permission; builtins `memory_search`, `memory_recent`, `memory_stats`, `clock_now`; strict schema validation, redaction, audit); no shell/file/network/mutation tools | 8 |
 | `context_manager/` | In-memory per-session history/token budget/summary, visual-context TTL/stale flags, prompt assembly with honesty rules | 8 |
 | `visual_memory/` | Local user-controlled observation store: SQLite + image files + CLIP ViT-B/32 (CPU) embeddings; save/search/delete/prune with timestamps, confidence and uncertainty notes/flags | 7 |
-| `database/` | Persistence, migrations, retention/backup helpers | 10 |
+| `database/` | Local SQLite `Database` (lazy init, WAL/FK pragmas, repositories for chat/jobs/settings/audit), embedded Alembic migrations (`migrations/`), storage layout/safe paths/atomic writes/quota (`storage.py`), `supervision.backup.v1` backups/verify/restore/rotation (`backup.py`), retention + phrase-gated visual prune (`retention.py`), `python -m backend.database` CLI (`cli.py`) | 10 |
 
-## Phase 9 server surface
+## Server surface (Phase 9 + 10)
 
 - **Public:** `GET /health` (backward-compatible `{status, app, version, environment}`)
   and `/openapi.json`; `/health` is not rate-limited or token-protected.
@@ -36,6 +40,17 @@ and migrations belong to Phase 10. No Android/LAN/TLS hardening yet (Phase 11/14
   `/memory/search`, `/memory/search/image`, `/memory/delete-all`, `/memory/prune`,
   `DELETE /memory/observations/{id}`; `POST /ocr`, `/asr`, `/tts` (202 job handles);
   `GET /jobs`, `/jobs/{id}`, `DELETE /jobs/{id}` (cancel queued only).
+- **Chat history (Phase 10):** `GET /chat/sessions?limit=`, `GET /chat/sessions/{id}?limit=`,
+  `DELETE /chat/sessions/{id}?confirm=true` (records `chat.session_deleted` audit; deleted
+  sessions 404 afterwards). Successful `POST /chat` and WS chat replies persist turns.
+- **Storage/backup/retention (Phase 10):** `GET /storage` (DB health, symlink-safe storage
+  buckets/accounting, quota fields, backup summaries, policy; no absolute paths),
+  `GET /storage/backups`, `POST /storage/backups?label=&keep=` (verifies + rotates +
+  `backup.created` audit), `POST /storage/backups/{name}/verify`, `GET /storage/retention`
+  (read-only preview), `POST /storage/retention` (strict body `{confirm,
+  include_visual_memory, confirm_visual_memory}`; confirmation required, visual-memory
+  pruning needs enabled days + include flag + exact `PRUNE VISUAL MEMORY`). `/status` and
+  `/monitor` include sanitized `database` health.
 - **WebSocket:** `WS /ws/chat` — auth via header or `?token=`, `hello`, `ping`/`pong`,
   `status`, periodic `heartbeat`, `chat`/`reply`, structured `error`, close `1009` for
   oversized messages.
@@ -54,7 +69,25 @@ and migrations belong to Phase 10. No Android/LAN/TLS hardening yet (Phase 11/14
 - **Memory safety:** save/delete/delete-all/prune require explicit confirmations
   (`confirm=true`; delete-all also `confirm_text="DELETE ALL"`). API responses strip
   server-local `image_path`; `memory/search` text queries remain English (CLIP), with
-  Bengali handled via the brain's lexicon/translation path for chat queries.
+  Bengali handled via the brain's lexicon/translation path for chat queries. Memory save
+  checks the optional storage quota before queue/service use and returns
+  `507 storage_quota_exceeded` without queuing a job or loading a model.
+- **Persistence/backups/CLI (Phase 10):** SQLite DB at `<data_dir>/storage/database/
+  supervision.db` (WAL, foreign keys, migrations to `0002_audit`); jobs list/detail merge
+  live queue and persisted history (persisted terminal jobs reject cancel with
+  `409 job_not_cancellable`); startup marks leftover `queued`/`running` jobs `failed`
+  with `server_restarted` (queued keeps `duration_ms=null`, running keeps recorded
+  duration); persistence failures are logged and never break chat/job execution. Local
+  backups under `<data_dir>/backups` use schema `supervision.backup.v1` (online SQLite
+  normalized to DELETE with no WAL/SHM sidecars, optional visual-memory DB+images,
+  manifest SHA-256/sizes; excludes `.env`, models, datasets, experiments, logs, backups,
+  secrets); restore needs an explicit target, verifies before writing, refuses existing
+  data unless `force=True`, and refuses `/`/home. Retention defaults: jobs 7 days, chat
+  30 days, visual memory 0 (disabled); `python -m backend.database init|status|backup|
+  backups|verify|restore|prune|audit` outputs JSON (`--data-dir` for isolation), with
+  visual-prune confirmation refusal exiting 2. The real user visual-memory store is never
+  created by layout/DB/CLI/tests; DB/backups are plaintext local files (tamper-evident,
+  not encrypted or replicated).
 
 Rules of thumb: keep inference out of request handlers (use the queue/workers),
 lazy-load models, never log secrets or private user data, and prefer deterministic CV

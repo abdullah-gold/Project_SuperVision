@@ -17,6 +17,7 @@ from .memory import (
     MemorySearchTextRequest,
     parse_tags_param,
 )
+from .storage import RetentionApplyRequest
 from .ws import WsChatMessage, parse_ws_type
 
 __all__ = [
@@ -35,6 +36,7 @@ __all__ = [
     "MemoryDeleteAllRequest",
     "MemoryPruneRequest",
     "MemorySearchTextRequest",
+    "RetentionApplyRequest",
     "StrictModel",
     "TTSRequest",
     "VisualContextIn",

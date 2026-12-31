@@ -1,9 +1,12 @@
-"""FastAPI entry point for the Super Vision AI local server (Phase 9).
+"""FastAPI entry point for the Super Vision AI local server (Phase 9/10).
 
 The public surface is a single liveness route (`/health`) plus authenticated REST routes
 under `/api/v1` and an authenticated WebSocket at `/ws/chat`. Heavy AI libraries are
 constructed lazily behind ``ServiceRegistry`` and all inference runs in the bounded
-``JobQueue`` worker threads, never inside request handlers or on the event loop.
+``JobQueue`` worker threads, never inside request handlers or on the event loop. Phase 10
+initializes the local SQLite app database and storage layout lazily in the lifespan, then
+persists chat turns and job snapshots locally without touching the user visual-memory store
+until the user saves observations.
 """
 
 from __future__ import annotations
@@ -21,10 +24,12 @@ from backend.api import chat as chat_api
 from backend.api import jobs as jobs_api
 from backend.api import media as media_api
 from backend.api import memory as memory_api
+from backend.api import storage as storage_api
 from backend.api import system as system_api
 from backend.api import ws as ws_api
 from backend.api.deps import auth_error_response, client_host
 from backend.core.config import Settings, get_settings
+from backend.database import Database, StorageManager
 from backend.schemas import HealthResponse
 from backend.security import (
     SlidingWindowRateLimiter,
@@ -48,6 +53,7 @@ def create_app(
     queue: JobQueue | None = None,
     rate_limiter: SlidingWindowRateLimiter | None = None,
     monitor: Monitor | None = None,
+    database: Database | None = None,
 ) -> FastAPI:
     """Build a configured FastAPI app; tests may inject fakes for all collaborators."""
     settings = settings or get_settings()
@@ -58,6 +64,7 @@ def create_app(
         max_pending=int(settings.queue_max_pending),
         retention_s=float(settings.job_retention_s),
     )
+    database = database or Database(settings)
     limiter = rate_limiter or SlidingWindowRateLimiter(int(settings.rate_limit_per_minute))
     monitor = monitor or Monitor(settings)
 
@@ -69,21 +76,43 @@ def create_app(
                 "clients until SUPERVISION_API_TOKEN is configured",
                 settings.host,
             )
+        database_ready = False
+        try:
+            StorageManager(settings).ensure_layout()
+            database.initialize()
+            interrupted = database.jobs.mark_interrupted()
+            if interrupted:
+                logger.warning("jobs_marked_interrupted count=%s", interrupted)
+            max_result_bytes = int(settings.job_persist_result_max_bytes)
+
+            def persist_job_snapshot(snapshot: dict[str, object]) -> None:
+                database.jobs.upsert(
+                    snapshot,
+                    max_result_bytes=max_result_bytes,
+                )
+
+            queue.set_persistence(persist_job_snapshot)
+            database_ready = True
+        except Exception as exc:  # noqa: BLE001 - keep server usable in memory-only mode
+            logger.warning("database_init_failed error_type=%s", type(exc).__name__)
         queue.start()
         logger.info(
             "server_started host=%s port=%s queue_workers=%s queue_max_pending=%s "
-            "token_configured=%s",
+            "token_configured=%s database_ready=%s",
             settings.host,
             settings.port,
             queue.max_workers,
             queue.max_pending,
             bool(settings.api_token),
+            database_ready,
         )
         try:
             yield
         finally:
             queue.shutdown(cancel_pending=True, wait=True, timeout=5.0)
+            queue.set_persistence(None)
             services.close()
+            database.close()
             logger.info("server_stopped")
 
     app = FastAPI(
@@ -97,6 +126,7 @@ def create_app(
     app.state.queue = queue
     app.state.rate_limiter = limiter
     app.state.monitor = monitor
+    app.state.database = database
 
     max_upload_bytes = int(settings.max_upload_mb) * 1024 * 1024
     max_body_bytes = max_upload_bytes + 1024 * 1024
@@ -174,6 +204,7 @@ def create_app(
     app.include_router(chat_api.router)
     app.include_router(memory_api.router)
     app.include_router(media_api.router)
+    app.include_router(storage_api.router)
     app.include_router(jobs_api.router)
     app.include_router(ws_api.router)
     return app

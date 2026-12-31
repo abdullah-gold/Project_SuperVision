@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Request
 from backend.security import public_auth_status
 
 from .deps import (
+    get_database,
     get_monitor,
     get_queue,
     get_rate_limiter,
@@ -33,6 +34,7 @@ def status(request: Request) -> dict[str, object]:
         "auth": public_auth_status(settings.api_token),
         "queue": queue.stats(),
         "services": services.info(),
+        "database": get_database(request).health(),
         "websocket_connections": monitor.ws_connections,
         "requests": monitor.stats(),
     }
@@ -50,6 +52,7 @@ def monitor_snapshot(request: Request) -> dict[str, object]:
         extra={
             "services_instantiated": services.instantiated(),
             "rate_limit": limiter.stats(),
+            "database": get_database(request).health(),
         },
     )
 

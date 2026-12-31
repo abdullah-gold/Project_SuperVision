@@ -117,7 +117,24 @@ authenticated, with connection monitoring/reconnection.
   secret/log redaction and real-user-store unchanged verified; 0.8B Bengali general
   chat answer was factually wrong (honest limit). Jobs are in-memory only; no Android
   client, persistent DB or LAN/TLS hardening yet (`documentation/phase_9_backend_server.md`)
-- Next: Phase 10 — Database and storage (schema, migrations, backup, retention)
+- Phase 10 — Database and storage: **done for local SQLite + storage/backup/retention
+  evaluation** (`backend/database/`, `backend/api/storage.py`, `schemas/storage.py`,
+  `alembic.ini`). Central SQLite DB at `<data_dir>/storage/database/supervision.db`
+  migrated by embedded Alembic `0001_initial` → `0002_audit` (chat sessions/messages,
+  persisted jobs, settings, audit). Chat (REST/WS) and queue job snapshots persist with
+  best-effort failure handling; startup marks unfinished jobs `server_restarted`; jobs
+  API merges live + persisted history; new `/chat/sessions`, `/storage*` routes and DB
+  health in `/status`/`/monitor`; storage layout/safe paths/atomic writes/symlink-safe
+  accounting and optional quota (`507 storage_quota_exceeded` before job/model load);
+  local `supervision.backup.v1` backups (online SQLite normalized to DELETE, optional
+  visual-memory DB+images, SHA-256 manifest, verify, tamper detection, explicit-target
+  restore with overwrite refusal/`force`, count rotation, audit events); explicit
+  retention (jobs 7 d, chat 30 d, visual memory 0/disabled) with exact phrase
+  `PRUNE VISUAL MEMORY`; `python -m backend.database` CLI; real user visual-memory store
+  untouched. Live run: 92/92 database/storage cases passed, 274 tests passed,
+  independent on-disk verification 0 errors/0 warnings, Alembic head `0002_audit`; no
+  Android/LAN/TLS/encryption-at-rest yet (`documentation/phase_10_database_storage.md`)
+- Next: Phase 11 — Android client (Kotlin, Jetpack Compose, CameraX, audio)
 
 ## Development workflow
 
@@ -152,8 +169,8 @@ curl http://127.0.0.1:8000/health
 6. Text-to-speech: Bengali/English, clarity, latency, interruption — done for local engines on synthetic prompt coverage
 7. Visual memory: save/search/delete observations, embeddings — done for local library + COCO retrieval proxy (Bengali text query limitation)
 8. Personal AI brain: LLM, context manager, decision engine, tool router — done for local Python library (lexicon-first Bengali; deterministic grounded replies; 0.8B chat limits measured)
-9. Backend server: REST + WebSocket, auth, queues, monitoring — done (in-memory jobs; LAN/TLS hardening in Phase 14)
-10. Database and storage: schema, migrations, backup, retention
+9. Backend server: REST + WebSocket, auth, queues, monitoring — done (Phase 10 adds chat/job persistence; LAN/TLS hardening in Phase 14)
+10. Database and storage: schema, migrations, backup, retention — done (SQLite + Alembic, backups/restore, retention, CLI, quota; LAN/TLS/encryption in Phase 14)
 11. Android client: Kotlin, Compose, CameraX, audio
 12. System integration
 13. Real-time performance optimization (measured)

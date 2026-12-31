@@ -8,10 +8,10 @@ lives here in git; large data and weights stay on the NVMe disk under
 |---|---|
 | `preprocessing/` | Manifest schema, hashing, audits, dataset builders/fetchers (see its README) |
 | `training/` | Fine-tuning scripts and training configs (Phase 3+: `finetune_yolo_coco128.py`) |
-| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4); `run_asr_eval.py` + `analyze_phase5_results.py` (Phase 5); `run_tts_eval.py` + `run_tts_roundtrip.py` + `analyze_phase6_results.py` (Phase 6); `run_visual_memory_eval.py` + `analyze_phase7_results.py` (Phase 7); `run_brain_eval.py` + `analyze_phase8_results.py` (Phase 8); `run_phase9_server_eval.py` + `analyze_phase9_results.py` (Phase 9) |
+| `evaluation/` | Detection/robustness/tracking benchmark runners + `analyze_phase3_results.py` (Phase 3); `run_ocr_eval.py` + `analyze_phase4_results.py` (Phase 4); `run_asr_eval.py` + `analyze_phase5_results.py` (Phase 5); `run_tts_eval.py` + `run_tts_roundtrip.py` + `analyze_phase6_results.py` (Phase 6); `run_visual_memory_eval.py` + `analyze_phase7_results.py` (Phase 7); `run_brain_eval.py` + `analyze_phase8_results.py` (Phase 8); `run_phase9_server_eval.py` + `analyze_phase9_results.py` (Phase 9); `run_phase10_database_storage_eval.py` + `analyze_phase10_results.py` (Phase 10) |
 | `tracking/` | ByteTrack wrapper, IoU/centroid baselines, CLEAR-MOT metrics, `AlertGate` (Phase 3) |
 | `experiments/` | Run logs and notes for individual experiments (not bulk checkpoints) |
-| `notebooks/` | Exploratory notebooks only; reproducible code moves into scripts (`phase3_computer_vision_eval.ipynb`, `phase4_ocr_eval.ipynb`, `phase5_asr_eval.ipynb`, `phase6_tts_eval.ipynb`, `phase7_visual_memory_eval.ipynb`, `phase8_brain_eval.ipynb`, `phase9_backend_server_eval.ipynb`) |
+| `notebooks/` | Exploratory notebooks only; reproducible code moves into scripts (`phase3_computer_vision_eval.ipynb`, `phase4_ocr_eval.ipynb`, `phase5_asr_eval.ipynb`, `phase6_tts_eval.ipynb`, `phase7_visual_memory_eval.ipynb`, `phase8_brain_eval.ipynb`, `phase9_backend_server_eval.ipynb`, `phase10_database_storage_eval.ipynb`) |
 | `datasets/` | Symlink to `/mnt/supervision-ai/datasets` (git-ignored) |
 
 Rules:
@@ -43,4 +43,12 @@ Rules:
   user store, and its independent analyzer recomputes counts/latency/jobs/signature/
   code hash/TTS WAV and secret checks. Measured caveats: 0.8B Bengali general chat
   was factually wrong, held-out dog image search's top-1 was a cat (dog in top-3),
-  and jobs are in-memory only (Phase 10).
+  and jobs were in-memory only in Phase 9. Phase 10 database/storage evaluation launches
+  real local `uvicorn` subprocesses (main, restart on the same data dir, retention days=1,
+  quota 1-byte) plus real `python -m backend.database` CLI and standalone Alembic commands
+  against isolated data dirs under `/mnt/supervision-ai/experiments/phase10/`; it uses the
+  existing local CLIP weights for two synthetic observations and generated chat text, makes
+  no cloud call/download, never touches the real user visual-memory store, and the
+  independent analyzer re-verifies counts/latency/signature/code hash, SQLite integrity/
+  counts, backup manifests/hashes, restore/retention/quota disk facts, server logs,
+  secrets and the real-user-store fingerprint (92/92 cases, 0 verification errors).

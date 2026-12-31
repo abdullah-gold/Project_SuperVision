@@ -15,7 +15,7 @@ from backend.services.errors import QueueClosedError, QueueFullError, TaskError
 from backend.services.runner import submit_and_wait
 from backend.services.tasks import chat_task
 
-from .deps import authenticate_websocket, client_host
+from .deps import authenticate_websocket, client_host, persist_chat_turn
 
 logger = logging.getLogger("supervision.ws")
 router = APIRouter(tags=["realtime"])
@@ -147,9 +147,16 @@ async def ws_chat(websocket: WebSocket) -> None:
                     await websocket.send_json(_error(exc.code, exc.message))
                     continue
                 if snapshot.get("status") == "succeeded":
-                    await websocket.send_json(
-                        {"type": "reply", "reply": snapshot.get("result")}
-                    )
+                    result = snapshot.get("result")
+                    if isinstance(result, dict):
+                        await asyncio.to_thread(
+                            persist_chat_turn,
+                            websocket,
+                            session_id=chat_request.session_id,
+                            user_text=chat_request.text,
+                            result=result,
+                        )
+                    await websocket.send_json({"type": "reply", "reply": result})
                 else:
                     error = snapshot.get("error") or {}
                     await websocket.send_json(
